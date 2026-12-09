@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>환장 세계 탐험 RPG</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111827;color:#fff;font-family:system-ui,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;left:14px;top:12px;z-index:3;background:#111827d9;border:1px solid #ffffff30;border-radius:12px;padding:10px 14px;min-width:220px}
+#hud b{color:#ffd166}#quest{color:#cbd5e1;font-size:13px;margin-top:5px}
+#hint{position:fixed;top:12px;right:12px;background:#111827d9;padding:10px 13px;border-radius:10px;font-size:13px;color:#dbeafe;z-index:3}
+#talk{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);width:min(650px,calc(100% - 28px));background:#111827f2;border:1px solid #f4c95d;border-radius:14px;padding:16px;z-index:4}
+#talk h3{margin:0 0 6px;color:#ffd166}#talk p{margin:0 0 12px;line-height:1.5}button{background:#f4c95d;color:#1b2430;border:0;border-radius:8px;padding:9px 15px;font-weight:800;cursor:pointer}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111827e8;padding:9px 15px;border-radius:20px;z-index:3;opacity:0;transition:opacity .2s}
+#mobile{position:fixed;bottom:18px;left:18px;display:none;z-index:3;gap:6px}
+#mobile button{width:48px;height:48px;background:#26364c;color:white;border:1px solid #ffffff55;font-size:20px;opacity:.88}
+#interact{position:fixed;bottom:24px;right:18px;display:none;z-index:3}
+@media(max-width:700px){#hint{top:auto;bottom:85px;right:12px;max-width:170px}#mobile{display:grid;grid-template-columns:repeat(3,48px)}#mobile button:nth-child(1){grid-column:2}#mobile button:nth-child(2){grid-column:1}#mobile button:nth-child(3){grid-column:2}#mobile button:nth-child(4){grid-column:3}#interact{display:block}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud"><div>⚔️ <b>환장 세계 탐험 RPG</b></div><div>레벨 <b id="level">1</b>　EXP <b id="xp">0 / 20</b>　골드 <b id="gold">0</b></div><div>❤️ HP <b id="hp">100 / 100</b></div><div id="quest">퀘스트: 마을 광장에 있는 NPC를 찾아가자.</div></div>
+<div id="hint">WASD 이동 · 마우스 드래그 시점 · E 대화/상호작용<br>빛나는 NPC 근처에서 E를 누르세요.</div>
+<div id="mobile"><button data-key="w">▲</button><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="interact" onclick="interact()">E 상호작용</button>
+<div id="talk"><h3 id="npcname"></h3><p id="npcmsg"></p><button onclick="closeTalk()">닫기</button></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const mount=document.getElementById('game');if(!window.THREE){mount.innerHTML='<div style="padding:30px">3D 엔진을 불러오지 못했어요. 인터넷 연결 후 새로고침해 주세요.</div>';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc9e8);scene.fog=new THREE.Fog(0x9bc9e8,28,85);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x65734d,2));const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-12,25,12);sun.castShadow=true;scene.add(sun);
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(180,180),mat(0x579653));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
+function tree(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,1.8,7),mat(0x765037));trunk.position.set(x,.9,z);scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(1.15,9,8),mat(0x2d7949));crown.position.set(x,2.25,z);crown.castShadow=true;scene.add(crown)}
+box(0,.025,0,8,.05,70,0xb9a17a);box(0,.03,0,52,.05,8,0xb9a17a);
+for(let x=-19;x<=19;x+=5){for(let z=-22;z<=22;z+=6){if(Math.abs(x)>7||Math.abs(z)>8)tree(x,z)}}
+function house(x,z,color){box(x,1.5,z,5,3,4,color);let roof=new THREE.Mesh(new THREE.ConeGeometry(3.7,2.5,4),mat(0x8c3e35));roof.position.set(x,4.2,z);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);box(x,1,z-2.06,1.1,2,0.12,0x4b3022)}
+house(-10,-8,0xe6d2a7);house(10,-8,0xd8c2a0);house(-10,9,0xd3d7c0);house(10,9,0xe0c59d);
+const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,4,8),mat(0x2563eb));body.position.y=.95;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xffd4ae));head.position.y=1.75;player.add(head);const hair=new THREE.Mesh(new THREE.SphereGeometry(.36,10,8),mat(0x30251f));hair.position.set(0,1.94,-.03);hair.scale.set(1,.55,1);player.add(hair);scene.add(player);player.position.set(0,0,15);
+function makeNPC(name,x,z,color,lines,role){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.72,4,8),mat(color));b.position.y=.92;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xffd1ad));h.position.y=1.72;g.add(h);let halo=new THREE.Mesh(new THREE.TorusGeometry(.65,.07,6,16),new THREE.MeshBasicMaterial({color:0xffdf63}));halo.position.y=2.55;g.add(halo);g.position.set(x,0,z);scene.add(g);return {name,g,lines,role}}
+const npcs=[
+makeNPC('김동희 세계관 NPC · 광장 안내원',0,4,0x6d48ad,['여긴 환장 세계의 시작 마을이야!','주변을 돌아다니며 몬스터를 잡고 더 넓은 지역을 탐험해 봐.'],'안내'),
+makeNPC('김동희 세계관 NPC · 상인',-5,0,0x3d9c78,['어서 와! 아직 상점 준비 중이야.','몬스터를 잡으면 골드를 얻을 수 있어.'],'상인'),
+makeNPC('김동희 세계관 NPC · 수상한 주민',6,-1,0xc45c46,['쉿... 마을 바깥 숲에 이상한 녀석들이 나타났대.','슬라임 세 마리를 처치하고 돌아와 봐!'],'퀘스트')
+];
+const monsters=[];function spawnMonster(x,z){let g=new THREE.Group();let m=new THREE.Mesh(new THREE.SphereGeometry(.72,12,10),mat(0x8be05c));m.position.y=.65;m.scale.y=.8;g.add(m);let eyeMat=new THREE.MeshBasicMaterial({color:0x172018});for(let s of [-.22,.22]){let e=new THREE.Mesh(new THREE.SphereGeometry(.08,8,8),eyeMat);e.position.set(s,.82,.58);g.add(e)}g.position.set(x,0,z);scene.add(g);monsters.push({g,hp:20,max:20,alive:true})}
+for(let i=0;i<7;i++)spawnMonster(-15+(i%4)*9,-25-Math.floor(i/4)*8);
+let level=1,xp=0,gold=0,hp=100,kills=0,near=null,dialog=null;const keys={};let yaw=0,camPitch=.25;
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,1800)}
+function updateHud(){document.getElementById('level').textContent=level;document.getElementById('xp').textContent=xp+' / '+(level*20);document.getElementById('gold').textContent=gold;document.getElementById('hp').textContent=hp+' / 100';document.getElementById('quest').textContent='퀘스트: 슬라임 처치 '+kills+'/3'}
+function interact(){if(dialog){closeTalk();return}if(near){dialog=near;let i=Math.floor(Math.random()*near.lines.length);document.getElementById('npcname').textContent=near.name;document.getElementById('npcmsg').textContent=near.lines[i];document.getElementById('talk').style.display='block';if(near.role==='퀘스트'&&kills>=3){gold+=30;xp+=20;kills=0;toast('퀘스트 완료! 골드 30, EXP 20 획득');if(xp>=level*20){xp-=level*20;level++;toast('레벨 업!')}updateHud()}}else{let target=monsters.find(m=>m.alive&&m.g.position.distanceTo(player.position)<3.2);if(target)fight(target);else toast('가까이에 상호작용할 대상이 없어.')}}
+function closeTalk(){dialog=null;document.getElementById('talk').style.display='none'}
+function fight(m){m.hp-=10+level*2;toast('슬라임에게 공격!');if(m.hp<=0){m.alive=false;scene.remove(m.g);kills++;xp+=8;gold+=5;if(xp>=level*20){xp-=level*20;level++;toast('레벨 업! 공격력이 강해졌다.')}updateHud();if(kills===3)toast('슬라임 3마리 처치! 퀘스트 NPC에게 돌아가자.')}else{hp=Math.max(1,hp-5);updateHud()}}
+window.interact=interact;window.closeTalk=closeTalk;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('#mobile button').forEach(b=>{let k=b.dataset.key;b.addEventListener('touchstart',e=>{e.preventDefault();keys[k]=true});b.addEventListener('touchend',()=>keys[k]=false);b.addEventListener('mousedown',()=>keys[k]=true);b.addEventListener('mouseup',()=>keys[k]=false)});
+let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+function animate(){requestAnimationFrame(animate);let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;let len=Math.hypot(dx,dz)||1;dx/=len;dz/=len;let speed=.12;let fx=Math.sin(yaw),fz=Math.cos(yaw);player.position.x+=(dx*Math.cos(yaw)+dz*fx)*speed;player.position.z+=(-dx*fx+dz*fz)*speed;player.position.x=THREE.MathUtils.clamp(player.position.x,-36,36);player.position.z=THREE.MathUtils.clamp(player.position.z,-38,38);if(dx||dz)player.rotation.y=Math.atan2(dx,dz)+yaw;
+near=null;let best=3.2;for(let n of npcs){let d=n.g.position.distanceTo(player.position);if(d<best){best=d;near=n}}
+let desired=new THREE.Vector3(player.position.x+Math.sin(yaw)*10,7+camPitch*5,player.position.z+Math.cos(yaw)*10);camera.position.lerp(desired,.09);camera.lookAt(player.position.x,1,player.position.z);renderer.render(scene,camera)}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});updateHud();animate();
+})();
+</script>
+</body></html>
