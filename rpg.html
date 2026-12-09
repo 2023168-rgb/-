@@ -48,7 +48,7 @@
  <div class="statline"><span>✨ 경험치</span><b id="xptext">0 / 100</b></div><div class="bar xp"><i id="xpbar" style="width:0%"></i></div>
  <div class="statline"><span>🪙 <b id="gold">250</b></span><span>🌟 <b id="level">1</b> 레벨</span><span>🏅 <b id="title">초보 모험가</b></span></div>
 </div>
-<div id="topright"><button class="iconbtn" onclick="openWindow('profile')">👤</button><button class="iconbtn" onclick="openWindow('settings')">⚙</button></div>
+<div id="topright"><button class="iconbtn" onclick="openRpgSystems()" title="모험 시스템">🌐</button><button class="iconbtn" onclick="openWindow('profile')">👤</button><button class="iconbtn" onclick="openWindow('settings')">⚙</button></div>
 <div id="minimap" class="panel"><canvas id="mapcanvas" width="140" height="140"></canvas></div>
 <div id="questbox" class="panel"><div class="eyebrow">MAIN QUEST · 01</div><div class="qtitle" id="qtitle">마을의 새로운 모험가</div><div class="qdesc" id="qdesc">토끼공듀를 찾아가 모험의 기본을 배우자.</div><div class="bar" style="margin-top:9px"><i id="qbar" style="width:0%;background:var(--gold)"></i></div><div class="statline"><span id="qprogress">진행 0 / 1</span><span style="color:var(--gold)">보상 100G</span></div></div>
 <div id="bottom"><div id="skills"><button class="skill" onclick="castSkill(0)">✨<small>Q</small></button><button class="skill" onclick="castSkill(1)">💫<small>W</small></button><button class="skill" onclick="castSkill(2)">🌠<small>E</small></button><button class="skill" onclick="castSkill(3)">🛡️<small>R</small></button></div><div id="menurow"><button class="menubtn" onclick="openWindow('inventory')">🎒<br>가방</button><button class="menubtn" onclick="openWindow('character')">📜<br>능력치</button><button class="menubtn" onclick="openWindow('map')">🗺️<br>지역</button><button id="systembtn" onclick="openRpgSystems()">🌐<br>시스템</button></div></div>
@@ -150,7 +150,7 @@ const rx={job:'초보 모험가',tier:0,skills:[1,1,1,1],evolved:false,fused:fal
 const rTabs=[['growth','성장'],['combat','전투'],['bag','가방·장비'],['life','생활'],['quest','퀘스트'],['guild','파티·길드'],['raid','레이드'],['mount','탈것'],['pvp','경쟁'],['world','월드·도감'],['shop','상점']];let rTab='growth';
 function rSave(){try{localStorage.setItem('rpg-systems-v1',JSON.stringify({level,xp,gold,hp,maxhp,points,potions,herbs,crystals,quest,rx,px:player.position.x,pz:player.position.z}))}catch(e){}}
 function rLoad(){try{let s=JSON.parse(localStorage.getItem('rpg-systems-v1')||'null');if(!s)return;if(Number.isFinite(s.level))level=s.level;if(Number.isFinite(s.xp))xp=s.xp;if(Number.isFinite(s.gold))gold=s.gold;if(Number.isFinite(s.hp))hp=s.hp;if(Number.isFinite(s.maxhp))maxhp=s.maxhp;if(Number.isFinite(s.points))points=s.points;if(Number.isFinite(s.potions))potions=s.potions;if(Number.isFinite(s.herbs))herbs=s.herbs;if(Number.isFinite(s.crystals))crystals=s.crystals;if(Number.isFinite(s.quest))quest=s.quest;if(s.rx)Object.assign(rx,s.rx);if(Number.isFinite(s.px))player.position.x=s.px;if(Number.isFinite(s.pz))player.position.z=s.pz}catch(e){}}
-function rNote(t){document.getElementById('sysnote').textContent=t;rSave()}
+function rNote(t){document.getElementById('sysnote').textContent=t;toast(t);rSave()}
 function openRpgSystems(){document.getElementById('systems').style.display='block';rRender()}
 function closeRpgSystems(){document.getElementById('systems').style.display='none';rSave()}
 function rRender(){
@@ -214,7 +214,7 @@ function rRender(){
  card('약초 판매','약초 1개 = 12G','판매',()=>{if(herbs<1){rNote('약초가 없어.');return}herbs--;gold+=12;rNote('약초 판매 완료!')},herbs<1);
  }
 }
-window.openRpgSystems=openRpgSystems;window.closeRpgSystems=closeRpgSystems;rLoad();updateUI();addEventListener('beforeunload',rSave);
+window.openRpgSystems=openRpgSystems;window.closeRpgSystems=closeRpgSystems;rLoad();updateUI();document.getElementById('title').textContent=rx.title;document.getElementById('ptitle').textContent=rx.title;addEventListener('beforeunload',rSave);
 
 })();
 </script>
