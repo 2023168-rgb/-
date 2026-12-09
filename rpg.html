@@ -38,6 +38,15 @@
 #sysnav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.sysTab,.sysAction{border:1px solid #ffffff33;background:#2b405c;color:white;border-radius:8px;padding:8px 11px;font-weight:800}
 .sysTab.active{background:#8a6939;color:#fff1c9}#syscontent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .sysCard{background:#ffffff0d;border:1px solid #ffffff22;border-radius:10px;padding:11px}.sysCard b{color:#ffe1a0}.sysCard p{font-size:11px;color:#c5d1df;line-height:1.5}#sysclose{float:right;background:#ffffff18;color:white;border:1px solid #ffffff33;border-radius:7px;padding:7px 12px}
+
+/* Visual polish pass: deeper RPG interface and clearer hierarchy */
+.panel{background:linear-gradient(155deg,rgba(24,31,49,.96),rgba(8,13,25,.96));border:1px solid rgba(242,207,128,.34);box-shadow:0 16px 44px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.12);border-radius:12px}
+.brand{font-size:11px;letter-spacing:2px;color:#f5d88e}.playername{font-size:20px;letter-spacing:.3px;text-shadow:0 2px 10px #000}
+.iconbtn,.menubtn{background:linear-gradient(145deg,#293b59,#111b2d);border-color:#d2b46b66;box-shadow:0 5px 16px #0005}
+.skill{background:linear-gradient(145deg,#536b91,#17263f);border-color:#f3d28a77;box-shadow:inset 0 1px #fff3,0 4px 12px #0005}
+#questbox{border-left:3px solid #e7c16e}#dialog{border-color:#e7c16e88;box-shadow:0 18px 55px #0009}
+#systems{background:linear-gradient(145deg,#111c31fa,#080e1bf7);border:1px solid #d9bd7b88;box-shadow:0 24px 70px #000b}
+.sysCard{background:linear-gradient(145deg,#1d2b43,#111b2b);border-color:#d8bf8040}
 </style>
 </head>
 <body>
@@ -106,12 +115,93 @@ const armL=mesh(new THREE.CapsuleGeometry(.14,.65,4,8),cloth,0,1.35,0);armL.pare
 const armR=armL.clone();player.add(armR);armR.position.set(.59,1.35,0);armR.rotation.z=.22;
 const legL=mesh(new THREE.CapsuleGeometry(.18,.6,4,8),mat(0x34475d),0,.42,0);legL.parent.remove(legL);player.add(legL);legL.position.set(-.23,.48,0);
 const legR=legL.clone();player.add(legR);legR.position.set(.23,.48,0);
-function makeNpc(name,x,z,color,role,lines){let g=new THREE.Group();scene.add(g);g.position.set(x,0,z);let tun=mesh(new THREE.CapsuleGeometry(.44,.8,5,10),mat(color),0,1.1,0);tun.parent.remove(tun);g.add(tun);tun.position.y=1.1;let face=mesh(new THREE.SphereGeometry(.36,14,12),skin,0,2.05,0);face.parent.remove(face);g.add(face);face.position.y=2.05;let haircap=mesh(new THREE.SphereGeometry(.4,12,10),mat(role==='요정'?0xd6e7b4:0x342b32),0,2.28,0);haircap.parent.remove(haircap);g.add(haircap);haircap.position.y=2.28;haircap.scale.y=.5;let marker=mesh(new THREE.OctahedronGeometry(.28),goldmat,0,3.1,0);marker.parent.remove(marker);g.add(marker);marker.position.y=3.1;let ring=mesh(new THREE.TorusGeometry(.65,.045,6,24),new THREE.MeshBasicMaterial({color:0xffdf82}),0,.1,0);ring.parent.remove(ring);g.add(ring);ring.position.y=.1;return{name,g,role,lines,marker}}
+function makeNpc(name,x,z,color,role,lines){
+ const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+ const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:.04});
+ const add=(geo,ma,px,py,pz,scale)=>{const o=new THREE.Mesh(geo,ma);o.position.set(px,py,pz);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+ const skinM=M(0xffd8bd),dark=M(0x201c28),gold=M(0xf2c85e),clothM=M(color),white=M(0xf3eee7);
+ const limb=(px,py,pz,c)=>add(new THREE.CapsuleGeometry(.13,.62,5,10),M(c),px,py,pz);
+ // 각 인물마다 머리·의상·장식의 실루엣을 다르게 구성
+ if(name==='실프'){
+   const core=add(new THREE.SphereGeometry(.64,24,18),M(0x83d9c5),0,1.45,0,[.82,1.15,.7]);
+   core.material.transparent=true;core.material.opacity=.9;
+   add(new THREE.SphereGeometry(.32,20,16),M(0xe9ffe8),0,2.15,0);
+   for(let side of [-1,1]){let wing=add(new THREE.SphereGeometry(.48,16,12),M(0x9be9e3),side*.62,1.55,-.08,[.38,1.05,.13]);wing.rotation.z=side*.42}
+   add(new THREE.TorusGeometry(.83,.045,8,32),gold,0,.55,0).rotation.x=Math.PI/2;
+ }else{
+   const isRabbit=name==='토끼공듀',isNye=name==='녜힁',isSoh=name==='솧툌춋',isMage=name==='마검사랑',isElder=name==='마을이장',isMerchant=name==='친절신속정확',isWizard=name==='서울대마법사';
+   // 몸통과 다리
+   const coatColor=isRabbit?0x24232b:isNye?0x171b25:isSoh?0x454a58:isMage?0x9f2637:isElder?0x65704c:isMerchant?0x8c623e:0x4c397d;
+   add(new THREE.CylinderGeometry(isElder?.48:.43,isElder?.58:.52,1.25,12),M(coatColor),0,1.05,0);
+   limb(-.25,.48,0,isRabbit?0x24232b:coatColor);limb(.25,.48,0,isRabbit?0x24232b:coatColor);
+   add(new THREE.SphereGeometry(.36,24,20),skinM,0,2.0,0);
+   // 의상별 외곽 장식
+   if(isRabbit){const cape=add(new THREE.ConeGeometry(.68,1.35,4),M(0x9f2438),0,1.2,-.38);cape.rotation.z=Math.PI;cape.rotation.y=Math.PI/4;
+     add(new THREE.CylinderGeometry(.48,.55,.22,12),white,0,1.72,0);
+     // 대머리와 검은 선글라스, 우산 실루엣
+     add(new THREE.SphereGeometry(.37,20,16),M(0xe8d9c6),0,2.27,0,[1,.55,1]);
+     for(let q of [-1,1])add(new THREE.SphereGeometry(.115,14,10),M(0x11131a),q*.15,2.04,.32,[1,.72,.45]);
+     add(new THREE.BoxGeometry(.18,.035,.035),dark,0,2.04,.34);
+     const shaft=add(new THREE.CylinderGeometry(.025,.035,1.45,8),M(0x6a4a32),-.72,1.42,.15);shaft.rotation.z=-.32;
+     const canopy=add(new THREE.ConeGeometry(.62,.28,10),M(0xd5b5e8),-.95,2.2,.15);canopy.rotation.z=-.18;
+   }else if(isNye){
+     add(new THREE.SphereGeometry(.4,20,16),dark,0,2.28,-.04,[1,.7,1.08]);
+     for(let q of [-1,1])add(new THREE.SphereGeometry(.2,14,12),dark,q*.31,2.13,.03,[.8,1.5,1]);
+     add(new THREE.CylinderGeometry(.47,.59,.22,12),M(0x343b4a),0,1.65,0);
+     add(new THREE.BoxGeometry(.18,.8,.07),gold,.3,1.15,.39).rotation.z=-.2;
+     for(let k=0;k<6;k++){let a=k*Math.PI/3;let petal=add(new THREE.SphereGeometry(.13,12,10),M(0xf2d34f),-.27+Math.cos(a)*.16,2.43+Math.sin(a)*.13,.08,[.7,1.25,.55]);petal.rotation.z=a}
+     add(new THREE.SphereGeometry(.09,12,10),M(0x8b5a24),-.27,2.43,.13);
+   }else if(isSoh){
+     add(new THREE.SphereGeometry(.4,20,16),M(0x201b20),0,2.29,-.03,[1,.78,1.1]);
+     add(new THREE.ConeGeometry(.38,.34,5),M(0x383e4a),0,2.62,-.03);
+     add(new THREE.CylinderGeometry(.52,.57,.23,8),M(0x9a8b64),0,1.63,0);
+     for(let q of [-1,1]){let wing=add(new THREE.ConeGeometry(.25,.8,5),M(0xaaa9b6),q*.55,1.68,-.22);wing.rotation.z=q*-.72}
+     add(new THREE.BoxGeometry(.12,.55,.08),M(0x6c9b70),.32,1.2,.4);
+   }else if(isMage){
+     add(new THREE.SphereGeometry(.42,20,16),M(0x251d24),0,2.3,-.04,[1,.78,1.12]);
+     add(new THREE.ConeGeometry(.31,.62,8),M(0x202532),0,2.68,-.04);
+     add(new THREE.BoxGeometry(.17,.82,.08),M(0xd9b0a1),-.34,1.28,.4).rotation.z=.12;
+     add(new THREE.TorusGeometry(.48,.055,8,24),M(0x426a9c),0,1.7,.02);
+   }else if(isElder){
+     add(new THREE.SphereGeometry(.39,18,14),M(0xd2d0c8),0,2.29,-.04,[1,.5,1]);
+     add(new THREE.SphereGeometry(.2,14,12),M(0xd8d4c8),0,1.83,.25,[1,.9,.6]);
+     add(new THREE.CylinderGeometry(.49,.56,.2,10),gold,0,1.65,0);
+   }else if(isMerchant){
+     add(new THREE.SphereGeometry(.4,18,14),M(0x4b3022),0,2.28,-.03,[1,.7,1]);
+     add(new THREE.CylinderGeometry(.48,.48,.1,12),M(0x3a2b20),0,2.52,0);
+     add(new THREE.ConeGeometry(.35,.35,8),M(0xb58a55),0,2.72,0);
+     add(new THREE.BoxGeometry(.62,.72,.09),M(0xd9b985),0,1.16,.42);
+   }else if(isWizard){
+     add(new THREE.SphereGeometry(.4,18,14),M(0x3a2830),0,2.28,-.04,[1,.7,1]);
+     add(new THREE.ConeGeometry(.5,.9,8),M(0x34265d),0,2.82,0);
+     add(new THREE.TorusGeometry(.48,.06,8,24),gold,0,1.72,0);
+     add(new THREE.SphereGeometry(.14,14,12),M(0x8bdcff),.5,1.75,.1);
+   }
+   // 팔과 손, 캐릭터마다 다른 소매색
+   limb(-.57,1.35,0,isRabbit?0xeee5dc:isMage?0x9f2637:coatColor);
+   limb(.57,1.35,0,isRabbit?0xeee5dc:isMage?0x9f2637:coatColor);
+   add(new THREE.SphereGeometry(.14,12,10),skinM,-.57,1.0,.02);add(new THREE.SphereGeometry(.14,12,10),skinM,.57,1.0,.02);
+ }
+ // 머리 위 이름표와 상호작용 표시
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const cx=canvas.getContext('2d');
+ cx.fillStyle='rgba(12,18,30,.82)';cx.beginPath();cx.roundRect(8,8,496,112,28);cx.fill();
+ cx.strokeStyle='#e9c879';cx.lineWidth=5;cx.stroke();
+ cx.fillStyle='#fff4d4';cx.font='bold 48px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(name,256,65);
+ const tex=new THREE.CanvasTexture(canvas);const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+ label.position.set(0,name==='실프'?2.95:3.05,0);label.scale.set(3.2,.8,1);g.add(label);
+ const marker=add(new THREE.OctahedronGeometry(.16),goldmat,0,name==='실프'?3.5:3.55,0);marker.userData.spin=true;
+ const ring=add(new THREE.TorusGeometry(.65,.035,8,28),new THREE.MeshBasicMaterial({color:0xffdf82}),0,.08,0);ring.rotation.x=Math.PI/2;
+ return{name,g,role,lines,marker};
+}
 const npcs=[
-makeNpc('토끼공듀',-7,2,0xb47bc9,'모험가',['어서 와! 처음 보는 얼굴인데? 모험가 등록은 했어?','마을 밖으로 나가면 여러 몬스터가 있어. 준비 단단히 해!']),
-makeNpc('녜힁',7,1,0x4c9acb,'고수',['이 마을에서 강해지고 싶다면 경험치부터 모아.','실력은 직접 보여주는 거야. 초원에서 시험해 봐.']),
-makeNpc('솧툌춋',-17,-14,0xb85b45,'검술가',['여기까지 왔으면 꽤 돌아다녔나 보네.','모험가 수첩을 확인해 봐. 놓친 임무가 있을지도 몰라.']),
-makeNpc('실프',16,-14,0x72a77b,'요정',['바람이 오늘따라 소란스럽네.','북쪽 푸른 초원에 작은 균열이 생겼어. 조심해!'])
+ makeNpc('토끼공듀',-8,1,0xb47bc9,'모험가',['오, 새로운 모험가네! 모험은 준비가 중요하지.','마을 밖으로 나가기 전에 기본 임무부터 확인해 봐.']),
+ makeNpc('녜힁',8,1,0x4c9acb,'검사',['강해지고 싶으면 먼저 실력을 쌓아.','초원에서 몬스터를 조사하고 다시 찾아와.']),
+ makeNpc('솧툌춋',-17,-15,0xb85b45,'초초보자',['아직 배울 게 많지만 포기하지 않을 거야.','모험가 수첩에 새 임무가 있는지 확인해 봐.']),
+ makeNpc('마검사랑',17,-15,0x9f2637,'마검사',['새로운 모험가인가? 이 세계에는 강한 모험가가 많아.','자신에게 맞는 직업과 기술을 찾아봐.']),
+ makeNpc('마을이장',0,13,0x65704c,'시작의 마을 이장',['어서 오게. 여기는 시작의 마을이라네.','마을에서 준비를 마친 뒤 북쪽 길로 나가게.']),
+ makeNpc('친절신속정확',-26,2,0x8c623e,'상인',['어서 오세요! 필요한 물건이 있나요?','물약과 모험 준비물은 상점에서 확인할 수 있어요.']),
+ makeNpc('실프',26,2,0x72a77b,'정령',['인간계는 정말 신기한 곳이네!','마을 밖으로 나갈 때는 주변을 잘 살펴봐.']),
+ makeNpc('서울대마법사',0,-25,0x4c397d,'마법사',['마법의 기초를 배우고 싶나?','마력과 기술은 꾸준히 연습해야 해.'])
 ];
 // enemies: cute fantasy wisps, no realistic weapon depictions
 const enemies=[];function enemy(x,z,kind=0){let g=new THREE.Group();scene.add(g);g.position.set(x,0,z);let orb=mesh(new THREE.IcosahedronGeometry(.8,2),mat(kind?0x9a78d7:0x7acb8d,.55),0,.9,0);orb.parent.remove(orb);g.add(orb);orb.position.y=.9;orb.scale.y=.82;let eyeMat=new THREE.MeshBasicMaterial({color:0x1b2530});for(let s of [-.23,.23]){let e=mesh(new THREE.SphereGeometry(.09,8,8),eyeMat,s,1.05,.67);e.parent.remove(e);g.add(e)}let glow=mesh(new THREE.TorusGeometry(.62,.035,6,24),new THREE.MeshBasicMaterial({color:kind?0xd9b7ff:0xb8ffb4}),0,.1,0);glow.parent.remove(glow);g.add(glow);glow.position.y=.1;enemies.push({g,hp:kind?55:35,max:kind?55:35,alive:true,kind,baseX:x,baseZ:z,phase:Math.random()*5})}
@@ -122,7 +212,7 @@ function updateUI(){let need=level*100;document.getElementById('hptext').textCon
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1900)}
 function openWindow(id){closeWindows();document.getElementById(id).style.display='block'}function closeWindows(){document.querySelectorAll('.window').forEach(x=>x.style.display='none')}
 function openDialog(n){activeDialog=n;dialogIndex=0;document.getElementById('dialog').style.display='block';document.getElementById('dname').textContent=n.name;document.getElementById('dtext').textContent=n.lines[0];document.getElementById('interact').style.display='none'}
-function nextDialog(){if(!activeDialog)return;dialogIndex++;if(dialogIndex<activeDialog.lines.length){document.getElementById('dtext').textContent=activeDialog.lines[dialogIndex];return}document.getElementById('dialog').style.display='none';let who=activeDialog.name;activeDialog=null;if(who==='토끼공듀'&&quest===0){quest=1;toast('새 임무 수락! 푸른 초원으로 가 보자.');updateUI()}else if(who==='녜힁'&&quest===1){let count=enemies.filter(e=>!e.alive).length;if(count>=2){quest=2;gold+=100;xp+=80;crystals++;toast('임무 완료! 100G · 경험치 80 · 마력 결정');gainXP(0);updateUI()}else toast('초원에서 빛의 정령 2마리를 먼저 조사해 봐.')}else if(who==='실프'){toast('북쪽 포털은 푸른 초원으로 이어져.')}else if(who==='솧툌춋'){toast('수첩의 임무를 잊지 마!')}}
+function nextDialog(){if(!activeDialog)return;dialogIndex++;if(dialogIndex<activeDialog.lines.length){document.getElementById('dtext').textContent=activeDialog.lines[dialogIndex];return}document.getElementById('dialog').style.display='none';let who=activeDialog.name;activeDialog=null;if(who==='토끼공듀'&&quest===0){quest=1;toast('새 임무 수락! 푸른 초원으로 가 보자.');updateUI()}else if(who==='녜힁'&&quest===1){let count=enemies.filter(e=>!e.alive).length;if(count>=2){quest=2;gold+=100;xp+=80;crystals++;toast('임무 완료! 100G · 경험치 80 · 마력 결정');gainXP(0);updateUI()}else toast('초원에서 빛의 정령 2마리를 먼저 조사해 봐.')}else if(who==='실프'){toast('인간계의 모험 이야기가 궁금하대.')}else if(who==='솧툌춋'){toast('초초보자도 계속 성장할 수 있어!')}else if(who==='친절신속정확'){openRpgSystems();rTab='shop';rRender()}else if(who==='마을이장'){toast('마을 북쪽의 길을 따라가면 푸른 초원이야.')}else if(who==='마검사랑'){toast('자신만의 모험을 시작해 봐.')}else if(who==='서울대마법사'){toast('마법의 기초는 연습과 경험이야.')}}
 function gainXP(v){xp+=v;while(xp>=level*100){xp-=level*100;level++;points+=2;maxhp+=10;hp=maxhp;toast('레벨 업! 레벨 '+level+' · 능력치 포인트 +2')}updateUI()}
 function closestEnemy(){let best=null,d=6;for(let e of enemies){if(!e.alive)continue;let q=e.g.position.distanceTo(player.position);if(q<d){d=q;best=e}}return best}
 function pulse(power=1){let target=closestEnemy();if(!target){toast('가까이에 조사할 몬스터가 없어.');return}target.hp-=power*(12+level*4);let burst=mesh(new THREE.SphereGeometry(.5,12,10),new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.65}),target.g.position.x,1,target.g.position.z);burst.scale.setScalar(.5);let start=performance.now();function anim(){let t=(performance.now()-start)/350;if(t>1){scene.remove(burst);return}burst.scale.setScalar(.5+t*3);burst.material.opacity=.65*(1-t);requestAnimationFrame(anim)}anim();if(target.hp<=0){target.alive=false;scene.remove(target.g);gold+=15;crystals+=target.kind?1:0;herbs++;gainXP(target.kind?35:22);toast('몬스터 조사 완료! +15G')}else toast('마력 파동 적중!');updateUI()}
@@ -140,7 +230,7 @@ let clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;let dx=0,dz=0;if(keys.w||keys.arrowup)dz-=1;if(keys.s||keys.arrowdown)dz+=1;if(keys.a||keys.arrowleft)dx-=1;if(keys.d||keys.arrowright)dx+=1;let moving=dx!==0||dz!==0;if(moving){let l=Math.hypot(dx,dz);dx/=l;dz/=l;let sp=8.5*dt;let fx=Math.sin(camYaw),fz=Math.cos(camYaw);player.position.x+=(dx*Math.cos(camYaw)+dz*fx)*sp;player.position.z+=(-dx*fx+dz*fz)*sp;player.rotation.y=Math.atan2(dx,dz)+camYaw;let swing=Math.sin(t*11)*.45;legL.rotation.x=swing;legR.rotation.x=-swing;armL.rotation.x=-swing*.55;armR.rotation.x=swing*.55}else{legL.rotation.x=0;legR.rotation.x=0;armL.rotation.x=0;armR.rotation.x=0}
 player.position.x=THREE.MathUtils.clamp(player.position.x,-68,68);player.position.z=THREE.MathUtils.clamp(player.position.z,-75,42);torso.position.y=1.25+(moving?Math.sin(t*11)*.045:Math.sin(t*2)*.018);
 for(let e of enemies){if(!e.alive)continue;e.g.position.y=Math.sin(t*2+e.phase)*.13;e.g.position.x=e.baseX+Math.sin(t*.45+e.phase)*.5}
-for(let n of npcs)n.marker.rotation.y=t*1.4;
+for(let n of npcs){n.marker.rotation.y=t*1.4;n.g.children.forEach(o=>{if(o.userData.spin)o.rotation.y=t*1.4})}
 near=null;let best=4.3;for(let n of npcs){let d=n.g.position.distanceTo(player.position);if(d<best){best=d;near=n}}document.getElementById('interact').style.display=near&&!activeDialog?'block':'none';
 let offset=new THREE.Vector3(Math.sin(camYaw)*camDist,4+camPitch*8,Math.cos(camYaw)*camDist);let target=player.position.clone().add(offset);camera.position.lerp(target,.12);camera.lookAt(player.position.x,1.25,player.position.z);
 drawMap();renderer.render(scene,camera)}
