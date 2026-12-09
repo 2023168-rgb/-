@@ -147,9 +147,14 @@ function makeNpc(name,x,z,color,role,lines){
    const isRabbit=name==='토끼공듀',isNye=name==='녜힁',isSoh=name==='솧툌춋',isMage=name==='마검사랑',isElder=name==='마을이장',isMerchant=name==='친절신속정확',isWizard=name==='서울대마법사';
    // 몸통과 다리
    const coatColor=isRabbit?0x24232b:isNye?0x171b25:isSoh?0x454a58:isMage?0x9f2637:isElder?0x65704c:isMerchant?0x8c623e:0x4c397d;
-   add(new THREE.CylinderGeometry(isElder?.48:.43,isElder?.58:.52,1.25,12),M(coatColor),0,1.05,0);
-   limb(-.25,.48,0,isRabbit?0x24232b:coatColor);limb(.25,.48,0,isRabbit?0x24232b:coatColor);
+   add(new THREE.BoxGeometry(.92,1.16,.5),M(coatColor),0,1.08,0);
+   add(new THREE.BoxGeometry(.62,.72,.035),M(isRabbit?0xe9e2dc:isNye?0x4b5363:isSoh?0x8d8c9b:isMage?0xc8a6a0:0xd4c39c),0,1.12,.27);
+   add(new THREE.BoxGeometry(.96,.13,.54),M(isRabbit?0x4a3532:0x302d35),0,.62,0);
+   for(let q of [-1,1]){limb(q*.25,.48,0,isRabbit?0x24232b:coatColor);add(new THREE.BoxGeometry(.34,.2,.42),M(0x302d35),q*.25,.12,.06)}
    add(new THREE.SphereGeometry(.36,24,20),skinM,0,2.0,0);
+   if(!isRabbit){for(let q of [-1,1]){add(new THREE.SphereGeometry(.045,12,10),dark,q*.125,2.04,.325,[1,1,.5]);add(new THREE.BoxGeometry(.12,.035,.035),dark,q*.125,2.13,.32)}add(new THREE.BoxGeometry(.09,.025,.025),M(0x9c6256),0,1.91,.33)}
+   // layered shoulders and small costume details
+   for(let q of [-1,1])add(new THREE.SphereGeometry(.2,14,12),M(isRabbit?0xe6dce0:isNye?0x68748a:coatColor),q*.52,1.62,0,[1,.75,1]);
    // 의상별 외곽 장식
    if(isRabbit){const cape=add(new THREE.ConeGeometry(.68,1.35,4),M(0x9f2438),0,1.2,-.38);cape.rotation.z=Math.PI;cape.rotation.y=Math.PI/4;
      add(new THREE.CylinderGeometry(.48,.55,.22,12),white,0,1.72,0);
