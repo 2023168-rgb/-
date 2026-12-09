@@ -33,6 +33,11 @@
 #mobileact{display:none;position:fixed;z-index:6;right:18px;bottom:32px;width:64px;height:64px;border-radius:50%;background:#f2cc75;color:#33230a;border:3px solid #fff3;font-weight:900}
 #help{position:fixed;left:14px;bottom:14px;z-index:3;color:#fff9;font-size:10px;text-shadow:0 2px 3px #000}
 @media(max-width:760px){#top{width:220px;top:8px;left:8px;padding:9px 11px}.playername{font-size:15px;margin-bottom:5px}.statline{font-size:10px}.bar{height:6px;margin:3px 0 5px}#topright{top:8px;right:8px;gap:5px}.iconbtn{width:37px;height:37px}#minimap{top:53px;right:8px;width:110px;height:110px}#questbox{top:170px;right:8px;width:150px;padding:9px}.qdesc{font-size:10px}#bottom{bottom:9px;left:50%;gap:5px}#skills{gap:4px;padding:5px}.skill{width:42px;height:45px;font-size:17px}.menubtn{height:43px;min-width:39px;padding:0 5px;font-size:9px}#mobilepad{display:block}#mobileact{display:block}#help{display:none}#dialog{bottom:90px}#interact{bottom:93px}}
+#systembtn{height:48px;padding:0 10px;border-radius:10px;background:#344b68;border:1px solid #f7d47a;color:#ffe4a0;font-weight:900}
+#systems{display:none;position:fixed;z-index:12;inset:3%;padding:15px;overflow:auto;background:#101b2af5;border:1px solid #ffffff44;border-radius:16px}
+#sysnav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.sysTab,.sysAction{border:1px solid #ffffff33;background:#2b405c;color:white;border-radius:8px;padding:8px 11px;font-weight:800}
+.sysTab.active{background:#8a6939;color:#fff1c9}#syscontent{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.sysCard{background:#ffffff0d;border:1px solid #ffffff22;border-radius:10px;padding:11px}.sysCard b{color:#ffe1a0}.sysCard p{font-size:11px;color:#c5d1df;line-height:1.5}#sysclose{float:right;background:#ffffff18;color:white;border:1px solid #ffffff33;border-radius:7px;padding:7px 12px}
 </style>
 </head>
 <body>
@@ -46,11 +51,11 @@
 <div id="topright"><button class="iconbtn" onclick="openWindow('profile')">👤</button><button class="iconbtn" onclick="openWindow('settings')">⚙</button></div>
 <div id="minimap" class="panel"><canvas id="mapcanvas" width="140" height="140"></canvas></div>
 <div id="questbox" class="panel"><div class="eyebrow">MAIN QUEST · 01</div><div class="qtitle" id="qtitle">마을의 새로운 모험가</div><div class="qdesc" id="qdesc">토끼공듀를 찾아가 모험의 기본을 배우자.</div><div class="bar" style="margin-top:9px"><i id="qbar" style="width:0%;background:var(--gold)"></i></div><div class="statline"><span id="qprogress">진행 0 / 1</span><span style="color:var(--gold)">보상 100G</span></div></div>
-<div id="bottom"><div id="skills"><button class="skill" onclick="castSkill(0)">✨<small>Q</small></button><button class="skill" onclick="castSkill(1)">💫<small>W</small></button><button class="skill" onclick="castSkill(2)">🌠<small>E</small></button><button class="skill" onclick="castSkill(3)">🛡️<small>R</small></button></div><div id="menurow"><button class="menubtn" onclick="openWindow('inventory')">🎒<br>가방</button><button class="menubtn" onclick="openWindow('character')">📜<br>능력치</button><button class="menubtn" onclick="openWindow('map')">🗺️<br>지역</button></div></div>
+<div id="bottom"><div id="skills"><button class="skill" onclick="castSkill(0)">✨<small>Q</small></button><button class="skill" onclick="castSkill(1)">💫<small>W</small></button><button class="skill" onclick="castSkill(2)">🌠<small>E</small></button><button class="skill" onclick="castSkill(3)">🛡️<small>R</small></button></div><div id="menurow"><button class="menubtn" onclick="openWindow('inventory')">🎒<br>가방</button><button class="menubtn" onclick="openWindow('character')">📜<br>능력치</button><button class="menubtn" onclick="openWindow('map')">🗺️<br>지역</button><button id="systembtn" onclick="openRpgSystems()">🌐<br>시스템</button></div></div>
 <div id="mobilepad"><button class="pad up" data-key="w">▲</button><button class="pad down" data-key="s">▼</button><button class="pad left" data-key="a">◀</button><button class="pad right" data-key="d">▶</button></div><button id="mobileact" onclick="interact()">E</button>
 <div id="interact" onclick="interact()">E　대화 / 조사</div>
 <div id="dialog" class="panel"><div class="who" id="dname">NPC</div><div class="words" id="dtext"></div><button onclick="nextDialog()">계속하기　›</button></div>
-<div id="toast"></div><div id="help">WASD 이동 · 마우스 드래그 시점 회전 · E 상호작용 · Q/W/E/R 스킬</div>
+<div id="toast"></div><div id="systems"><button id="sysclose" onclick="closeRpgSystems()">닫기</button><h2 style="color:#ffe1a0">모험 시스템</h2><div id="sysnav"></div><div id="syscontent"></div><p id="sysnote" style="font-size:11px;color:#bdcadd"></p></div><div id="help">WASD 이동 · 마우스 드래그 시점 회전 · E 상호작용 · Q/W/E/R 스킬</div>
 <div id="profile" class="window panel"><button class="close" onclick="closeWindows()">닫기</button><h2>👤 모험가 정보</h2><p>이름: 모험가<br>직업: 견습 모험가<br>칭호: <span id="ptitle">초보 모험가</span><br>레벨: <span id="plevel">1</span><br>탐험 지역: 시작의 마을</p></div>
 <div id="inventory" class="window panel"><button class="close" onclick="closeWindows()">닫기</button><h2>🎒 소지품</h2><div class="itemgrid"><div class="item"><b>🧪</b>회복 물약<br><span id="potions">3개</span></div><div class="item"><b>💎</b>마력 결정<br><span id="crystals">0개</span></div><div class="item"><b>🪙</b>골드<br><span id="igold">250G</span></div><div class="item"><b>📘</b>모험가 수첩<br>기본 지급</div><div class="item"><b>🌿</b>약초<br><span id="herbs">0개</span></div><div class="item"><b>🎟️</b>길드 표식<br>미등록</div></div></div>
 <div id="character" class="window panel"><button class="close" onclick="closeWindows()">닫기</button><h2>📜 능력치</h2><p id="stats">레벨 1 · 생명력 120 · 마력 30 · 공격력 12 · 민첩 10</p><button class="action" onclick="allocate()">능력치 포인트 사용 (+생명력)</button></div>
@@ -140,6 +145,77 @@ near=null;let best=4.3;for(let n of npcs){let d=n.g.position.distanceTo(player.p
 let offset=new THREE.Vector3(Math.sin(camYaw)*camDist,4+camPitch*8,Math.cos(camYaw)*camDist);let target=player.position.clone().add(offset);camera.position.lerp(target,.12);camera.lookAt(player.position.x,1.25,player.position.z);
 drawMap();renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});updateUI();animate();
+
+const rx={job:'초보 모험가',tier:0,skills:[1,1,1,1],evolved:false,fused:false,ore:0,wood:0,inv:0,mount:false,guild:false,guildXp:0,party:false,raid:0,race:0,duel:0,daily:false,dailyDate:new Date().toDateString(),titles:['초보 모험가'],title:'초보 모험가',house:false,areas:['시작의 마을']};
+const rTabs=[['growth','성장'],['combat','전투'],['bag','가방·장비'],['life','생활'],['quest','퀘스트'],['guild','파티·길드'],['raid','레이드'],['mount','탈것'],['pvp','경쟁'],['world','월드·도감'],['shop','상점']];let rTab='growth';
+function rSave(){try{localStorage.setItem('rpg-systems-v1',JSON.stringify({level,xp,gold,hp,maxhp,points,potions,herbs,crystals,quest,rx,px:player.position.x,pz:player.position.z}))}catch(e){}}
+function rLoad(){try{let s=JSON.parse(localStorage.getItem('rpg-systems-v1')||'null');if(!s)return;['level','xp','gold','hp','maxhp','points','potions','herbs','crystals','quest'].forEach(k=>{if(Number.isFinite(s[k]))window[k]=s[k]});if(s.rx)Object.assign(rx,s.rx);if(Number.isFinite(s.px))player.position.x=s.px;if(Number.isFinite(s.pz))player.position.z=s.pz}catch(e){}}
+function rNote(t){document.getElementById('sysnote').textContent=t;rSave()}
+function openRpgSystems(){document.getElementById('systems').style.display='block';rRender()}
+function closeRpgSystems(){document.getElementById('systems').style.display='none';rSave()}
+function rRender(){
+ let nav=document.getElementById('sysnav'),out=document.getElementById('syscontent');nav.innerHTML='';out.innerHTML='';
+ rTabs.forEach(([id,n])=>{let b=document.createElement('button');b.className='sysTab'+(id===rTab?' active':'');b.textContent=n;b.onclick=()=>{rTab=id;rRender()};nav.appendChild(b)});
+ function card(n,d,l,fn,off){let x=document.createElement('div');x.className='sysCard';let b=document.createElement('b');b.textContent=n;let p=document.createElement('p');p.textContent=d;let a=document.createElement('button');a.className='sysAction';a.textContent=l;a.disabled=!!off;a.onclick=()=>{fn();updateUI();rRender()};x.append(b,p,a);out.appendChild(x)}
+ function pay(n){if(gold<n){rNote('골드가 부족해.');return false}gold-=n;return true}
+ if(rTab==='growth'){
+ card('직업 선택','현재: '+rx.job+' / 전사·마법사·궁수·성직자','직업 변경',()=>{let j=['전사','마법사','궁수','성직자'];rx.job=j[(j.indexOf(rx.job)+1)%4];rNote(rx.job+' 선택!')});
+ card('1차 전직','레벨 5 이상 필요','전직',()=>{if(level<5){rNote('레벨 5가 필요해.');return}rx.tier=1;rx.job+=' 1차';rNote('1차 전직 완료!')},rx.tier>0);
+ card('히든 전직','레벨 12 + 1차 전직 + 마력 결정 3개','히든 전직',()=>{if(level<12||rx.tier<1||crystals<3){rNote('조건이 부족해.');return}crystals-=3;rx.tier=2;rx.job='히든 '+rx.job;rx.titles.push('숨겨진 계승자');rNote('히든 직업 해금!')},rx.tier>1);
+ card('능력치 분배','남은 포인트: '+points,'생명력 +15',()=>{if(points<1){rNote('포인트가 없어.');return}points--;maxhp+=15;hp=maxhp;rNote('생명력 상승!')},points<1);
+ card('칭호 관리','보유: '+rx.titles.join(', '),'칭호 변경',()=>{rx.title=rx.titles[(rx.titles.indexOf(rx.title)+1)%rx.titles.length];document.getElementById('ptitle').textContent=rx.title;rNote('칭호: '+rx.title)});
+ card('일일 보상','매일 한 번 80G와 약초','받기',()=>{if(rx.dailyDate!==new Date().toDateString()){rx.daily=false;rx.dailyDate=new Date().toDateString()}if(rx.daily){rNote('오늘 보상은 이미 받았어.');return}rx.daily=true;gold+=80;herbs++;rNote('80G와 약초 획득!')},rx.daily);
+ }else if(rTab==='combat'){
+ card('스킬 강화','단계: '+rx.skills.join(' / '),'50G 강화',()=>{if(!pay(50))return;let i=rx.skills.indexOf(Math.min(...rx.skills));rx.skills[i]++;rNote('스킬 강화 성공!')},gold<50);
+ card('스킬 진화','레벨 8 + 빛나는 파편 2개','진화',()=>{if(level<8||rx.inv<2){rNote('진화 조건 부족.');return}rx.inv-=2;rx.evolved=true;rNote('심연참 계열 스킬 진화!')},rx.evolved);
+ card('스킬 융합','레벨 10 + 진화 스킬 + 결정 3개','융합 해금',()=>{if(level<10||!rx.evolved||crystals<3){rNote('융합 조건 부족.');return}crystals-=3;rx.fused=true;rNote('융합 스킬 해금!')},rx.fused);
+ card('오러소드·검기','전직 이후 검기 사용','검기 발동',()=>{if(rx.tier<1){rNote('먼저 전직해.');return}pulse(2.5);rNote('오러 검기 발동!')},rx.tier<1);
+ card('회복 물약','보유 '+potions+'개 · 생명력 45 회복','사용',()=>{if(!potions||hp===maxhp){rNote('사용할 수 없어.');return}potions--;hp=Math.min(maxhp,hp+45);rNote('생명력 회복!')},!potions||hp===maxhp);
+ card('좀비 습격','레벨 4 이상 추천 · 방어 보상','방어',()=>{if(level<4){rNote('레벨 4 이상을 추천해.');return}gold+=100;gainXP(50);rx.inv++;rNote('습격 방어 성공!')});
+ }else if(rTab==='bag'){
+ card('무기 장착','현재: '+(rx.weapon||'초보자의 지팡이'),'변경',()=>{let a=['초보자의 지팡이','오러소드','빛의 검'];rx.weapon=a[(a.indexOf(rx.weapon||a[0])+1)%3];rNote(rx.weapon+' 장착!')});
+ card('방어구 장착','현재: '+(rx.armor||'여행자 옷'),'변경',()=>{rx.armor=rx.armor==='수호자 갑옷'?'여행자 옷':'수호자 갑옷';maxhp+=rx.armor==='수호자 갑옷'?20:-20;hp=Math.min(hp,maxhp);rNote(rx.armor+' 장착!')});
+ card('가방','약초 '+herbs+' · 결정 '+crystals+' · 물약 '+potions+' · 광석 '+rx.ore+' · 목재 '+rx.wood+' · 파편 '+rx.inv,'새로고침',()=>rNote('소지품 확인 완료.'));
+ card('장비 강화','철광석 3개와 60G','강화',()=>{if(rx.ore<3||!pay(60)){rNote('재료 부족.');return}rx.ore-=3;maxhp+=10;hp+=10;rNote('장비 강화 성공!')},rx.ore<3||gold<60);
+ card('물약 제작','약초 2개로 물약 1개','제작',()=>{if(herbs<2){rNote('약초 2개가 필요해.');return}herbs-=2;potions++;rNote('물약 제작 완료!')},herbs<2);
+ }else if(rTab==='life'){
+ card('채광','철광석은 장비 강화에 사용','채집',()=>{rx.ore++;rNote('철광석 +1')});
+ card('벌목','목재는 제작에 사용','채집',()=>{rx.wood++;rNote('목재 +1')});
+ card('약초 채집','물약 제작 재료','채집',()=>{herbs++;rNote('약초 +1')});
+ card('농장','약초 2개를 심어 2개 추가 수확','수확',()=>{if(herbs<2){rNote('약초 2개 필요.');return}herbs+=2;rNote('농장 수확!')},herbs<2);
+ card('제작대','목재 2 + 철광석 2 = 빛나는 파편','제작',()=>{if(rx.wood<2||rx.ore<2){rNote('재료 부족.');return}rx.wood-=2;rx.ore-=2;rx.inv++;rNote('빛나는 파편 제작!')},rx.wood<2||rx.ore<2);
+ }else if(rTab==='quest'){
+ card('메인 퀘스트','토끼공듀와 대화해 초원 임무 수락','수락',()=>{quest=Math.max(1,quest);rNote('초원 조사 임무 수락!')},quest>0);
+ card('초원 조사','몬스터 2마리 처치 후 녜힁에게 보고','완료 확인',()=>{if(quest!==1||enemies.filter(e=>!e.alive).length<2){rNote('임무 수락 후 몬스터 2마리 처치 필요.');return}quest=2;gold+=100;gainXP(80);crystals++;rNote('퀘스트 완료! 100G와 결정 획득')},quest!==1);
+ card('일일 사냥','몬스터 3마리 처치 보상 120G','확인',()=>{let n=enemies.filter(e=>!e.alive).length;if(n>=3){gold+=120;rNote('일일 사냥 완료!')}else rNote('진행도 '+n+'/3')});
+ card('업적','레벨·레이드·레이스·결투 기록','확인',()=>rNote('레벨 '+level+' / 레이드 '+rx.raid+' / 레이스 '+rx.race+' / 결투 '+rx.duel));
+ }else if(rTab==='guild'){
+ card('파티 모집','NPC 동료와 파티 사냥','파티 결성',()=>{rx.party=true;rNote('토끼공듀·녜힁 파티 결성!')},rx.party);
+ card('길드 창설','200G를 내고 길드 생성','창설',()=>{if(!pay(200))return;rx.guild=true;rNote('별빛 모험단 창설!')},rx.guild||gold<200);
+ card('길드 성장','경험치 '+rx.guildXp+'/100 · 레벨 '+rx.guildLv,'레벨업',()=>{if(rx.guildXp<100){rNote('길드 경험치 부족.');return}rx.guildXp-=100;rx.guildLv++;rNote('길드 레벨 상승!')},!rx.guild||rx.guildXp<100);
+ }else if(rTab==='raid'){
+ card('길드 레이드','길드 가입 후 보스에 도전','도전',()=>{if(!rx.guild){rNote('길드부터 창설해.');return}let p=level*10+rx.skills.reduce((a,b)=>a+b,0)*8+(rx.party?20:0);if(p<90){rNote('전투력이 부족해. 성장 후 재도전!');return}rx.raid++;rx.guildXp+=55;gold+=180;crystals+=2;gainXP(100);rNote('레이드 승리! 180G·결정 2개')},!rx.guild);
+ card('레이드 기록','승리 '+rx.raid+'회 · 길드 경험치 '+rx.guildXp,'확인',()=>rNote('레이드 기록 확인.'));
+ }else if(rTab==='mount'){
+ card('탈것 소환','이동 속도 증가','소환/해제',()=>{rx.mount=!rx.mount;camDist=rx.mount?14:11;rNote(rx.mount?'바람 사슴 소환!':'탈것 해제!')});
+ card('탈것 대회','레벨 5 이상, 탈것 필요 · 우승 150G','참가',()=>{if(!rx.mount||level<5){rNote('탈것과 레벨 5가 필요해.');return}rx.race++;gold+=150;rx.titles.push('질풍의 레이서');rNote('탈것 대회 우승!')},!rx.mount||level<5);
+ card('레이스 기록','우승 '+rx.race+'회','확인',()=>rNote('레이스 기록 확인.'));
+ }else if(rTab==='pvp'){
+ card('결투장','마법 대련 · 승리 보상 45G','대련',()=>{if(level*12+rx.skills.reduce((a,b)=>a+b,0)*3<65){rNote('전투력을 더 높여야 해.');return}rx.duel++;gold+=45;rNote('대련 승리! 45G')});
+ card('랭킹','결투 '+rx.duel+'승 · 레이드 '+rx.raid+'승 · 레이스 '+rx.race+'승','내 기록',()=>rNote('모험 기록 확인.'));
+ }else if(rTab==='world'){
+ card('지역 탐험','시작의 마을 → 푸른 초원','이동',()=>{player.position.set(0,0,-62);if(!rx.areas.includes('푸른 초원'))rx.areas.push('푸른 초원');rNote('푸른 초원 발견!')});
+ card('몬스터 도감','발견 지역: '+rx.areas.join(', '),'도감',()=>rNote('몬스터를 처치하면 도감이 채워져.'));
+ card('몬스터 습격','레벨 4 이상 · 방어 보상','방어',()=>{if(level<4){rNote('레벨 4 이상 필요.');return}gold+=100;gainXP(50);rNote('습격 방어 성공!')},level<4);
+ card('하우징','200G로 개인 오두막 해금','해금',()=>{if(!pay(200))return;rx.house=true;rNote('개인 오두막 해금!')},rx.house||gold<200);
+ }else if(rTab==='shop'){
+ card('회복 물약','30G','구매',()=>{if(!pay(30))return;potions++;rNote('물약 구매!')},gold<30);
+ card('철광석','25G','구매',()=>{if(!pay(25))return;rx.ore++;rNote('철광석 구매!')},gold<25);
+ card('약초 판매','약초 1개 = 12G','판매',()=>{if(herbs<1){rNote('약초가 없어.');return}herbs--;gold+=12;rNote('약초 판매 완료!')},herbs<1);
+ }
+}
+window.openRpgSystems=openRpgSystems;window.closeRpgSystems=closeRpgSystems;rLoad();updateUI();addEventListener('beforeunload',rSave);
+
 })();
 </script>
 </body></html>
