@@ -222,7 +222,12 @@ const npcs=[
  makeNpc('마을이장',0,13,0x65704c,'시작의 마을 이장',['어서 오게. 여기는 시작의 마을이라네.','마을에서 준비를 마친 뒤 북쪽 길로 나가게.']),
  makeNpc('친절신속정확',-26,2,0x8c623e,'상인',['어서 오세요! 필요한 물건이 있나요?','물약과 모험 준비물은 상점에서 확인할 수 있어요.']),
  makeNpc('실프',26,2,0x72a77b,'정령',['인간계는 정말 신기한 곳이네!','마을 밖으로 나갈 때는 주변을 잘 살펴봐.']),
- makeNpc('서울대마법사',0,-25,0x4c397d,'마법사',['마법의 기초를 배우고 싶나?','마력과 기술은 꾸준히 연습해야 해.'])
+ makeNpc('서울대마법사',0,-25,0x4c397d,'마법사',['마법의 기초를 배우고 싶나?','마력과 기술은 꾸준히 연습해야 해.']),
+ makeNpc('하겐다즈',-12,-7,0x8766a8,'마법 전직관',['마법사가 되고 싶니? 레벨 5부터 전직 시험을 볼 수 있어.','시험을 통과하면 마법사로 전직시켜 줄게.']),
+ makeNpc('펠레나',-6,-13,0x4e8b9c,'궁수 전직관',['궁수의 길을 선택하러 왔니?','레벨 5가 되면 전직 시험을 시작할 수 있어.']),
+ makeNpc('돼지바 한입 추릅',0,-15,0x9b6a4b,'전사 전직관',['전사가 되고 싶다면 먼저 레벨 5를 달성해라.','준비가 됐다면 전직 시험을 치러 보자.']),
+ makeNpc('오타크 로드',6,-13,0x4b604d,'도적 전직관',['도적의 길은 세 가지 시험으로 이어진다.','레벨 5가 되면 첫 시험을 시작하지.']),
+ makeNpc('핫토리',12,-7,0x6d6e8c,'검사 전직관',['검사의 길에 관심이 있나?','레벨 5가 되면 전직 시험을 시작할 수 있다.'])
 ];
 // enemies: cute fantasy wisps, no realistic weapon depictions
 const enemies=[];function enemy(x,z,kind=0){let g=new THREE.Group();scene.add(g);g.position.set(x,0,z);let orb=mesh(new THREE.IcosahedronGeometry(.8,2),mat(kind?0x9a78d7:0x7acb8d,.55),0,.9,0);orb.parent.remove(orb);g.add(orb);orb.position.y=.9;orb.scale.y=.82;let eyeMat=new THREE.MeshBasicMaterial({color:0x1b2530});for(let s of [-.23,.23]){let e=mesh(new THREE.SphereGeometry(.09,8,8),eyeMat,s,1.05,.67);e.parent.remove(e);g.add(e)}let glow=mesh(new THREE.TorusGeometry(.62,.035,6,24),new THREE.MeshBasicMaterial({color:kind?0xd9b7ff:0xb8ffb4}),0,.1,0);glow.parent.remove(glow);g.add(glow);glow.position.y=.1;enemies.push({g,hp:kind?55:35,max:kind?55:35,alive:true,kind,baseX:x,baseZ:z,phase:Math.random()*5})}
@@ -233,7 +238,26 @@ function updateUI(){let need=level*100;document.getElementById('hptext').textCon
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.opacity=0,1900)}
 function openWindow(id){closeWindows();document.getElementById(id).style.display='block'}function closeWindows(){document.querySelectorAll('.window').forEach(x=>x.style.display='none')}
 function openDialog(n){activeDialog=n;dialogIndex=0;document.getElementById('dialog').style.display='block';document.getElementById('dname').textContent=n.name;document.getElementById('dtext').textContent=n.lines[0];document.getElementById('interact').style.display='none'}
-function nextDialog(){if(!activeDialog)return;dialogIndex++;if(dialogIndex<activeDialog.lines.length){document.getElementById('dtext').textContent=activeDialog.lines[dialogIndex];return}document.getElementById('dialog').style.display='none';let who=activeDialog.name;activeDialog=null;if(who==='토끼공듀'&&quest===0){quest=1;questKills=0;toast('새 임무 수락! 몬스터 3마리를 처치해.');updateUI();rSave()}else if(who==='녜힁'&&quest===1){if(questKills>=3){quest=2;gold+=100;crystals++;toast('임무 완료! 100G · 마력 결정');gainXP(180);updateUI();rSave()}else toast('초원에서 몬스터를 '+questKills+'/3마리 처치해 봐.')}else if(who==='실프'){toast('인간계의 모험 이야기가 궁금하대.')}else if(who==='솧툌춋'){toast('초초보자도 계속 성장할 수 있어!')}else if(who==='친절신속정확'){openRpgSystems();rTab='shop';rRender()}else if(who==='마을이장'){toast('마을 북쪽의 길을 따라가면 푸른 초원이야.')}else if(who==='마검사랑'){toast('자신만의 모험을 시작해 봐.')}else if(who==='서울대마법사'){toast('마법의 기초는 연습과 경험이야.')}}
+function nextDialog(){if(!activeDialog)return;dialogIndex++;if(dialogIndex<activeDialog.lines.length){document.getElementById('dtext').textContent=activeDialog.lines[dialogIndex];return}document.getElementById('dialog').style.display='none';let who=activeDialog.name;activeDialog=null;
+ const trainers={'하겐다즈':'마법사','펠레나':'궁수','돼지바 한입 추릅':'전사','오타크 로드':'도적','핫토리':'검사'};
+ if(trainers[who]){
+   const required=[5,15,30][rx.tier]||99,need=[3,5,8][rx.tier]||0;
+   if(level<required){toast('레벨 '+required+'이 되면 '+who+'에게 다시 말을 걸어.');return}
+   if(rx.tier===0&&!rx.jobTrainer){rx.jobBase=trainers[who];rx.jobTrainer=who;rx.advQuest=1;rx.advKills=0;toast(rx.jobBase+' 전직 시험 시작! 몬스터 3마리를 처치해.');updateJobUI();rSave();return}
+   if(rx.jobTrainer!==who){toast('이미 '+rx.jobTrainer+'에게 전직을 배우고 있어.');return}
+   if(rx.advQuest===0){rx.advQuest=rx.tier+1;rx.advKills=0;toast((rx.tier+1)+'차 전직 시험 시작! 몬스터 '+need+'마리를 처치해.');rSave();return}
+   if(rx.advKills<need){toast('전직 시험 진행도 '+rx.advKills+'/'+need+'.');return}
+   const nextTier=rx.tier+1;rx.tier=nextTier;rx.advQuest=0;rx.advKills=0;rx.job=rx.jobBase+' '+nextTier+'차';if(rx.jobBase==='초보자')rx.job=['초초보자','초초초보자','왕초초초보자'][nextTier-1];rx.titles.push(nextTier+'차 전직자');toast('전직 완료! '+rx.job);updateJobUI();updateUI();rSave();return;
+ }
+ if(who==='토끼공듀'&&quest===0){quest=1;questKills=0;toast('새 임무 수락! 몬스터 3마리를 처치해.');updateUI();rSave()}
+ else if(who==='녜힁'&&quest===1){if(questKills>=3){quest=2;gold+=100;crystals++;toast('임무 완료! 100G · 마력 결정');gainXP(180);updateUI();rSave()}else toast('초원에서 몬스터를 '+questKills+'/3마리 처치해 봐.')}
+ else if(who==='실프'){toast('인간계의 모험 이야기가 궁금하대.')}
+ else if(who==='솧툌춋'){toast('초초보자도 계속 성장할 수 있어!')}
+ else if(who==='친절신속정확'){openRpgSystems();rTab='shop';rRender()}
+ else if(who==='마을이장'){toast(level>=5?'레벨 5 달성! 원하는 전직관에게 가서 직업을 선택하게.':'레벨 5가 되면 직업을 선택할 수 있네.')}
+ else if(who==='마검사랑'){toast('자신만의 모험을 시작해 봐.')}
+ else if(who==='서울대마법사'){toast('마법의 기초는 연습과 경험이야.')}
+}
 function gainXP(v){xp+=v;while(xp>=level*100){xp-=level*100;level++;points+=2;maxhp+=10;hp=maxhp;toast('레벨 업! 레벨 '+level+' · 능력치 포인트 +2')}updateUI()}
 function closestEnemy(){let best=null,d=6;for(let e of enemies){if(!e.alive)continue;let q=e.g.position.distanceTo(player.position);if(q<d){d=q;best=e}}return best}
 function pulse(power=1){let target=closestEnemy();if(!target){toast('가까이에 조사할 대상이 없어.');return}target.hp-=power*(18+level*5);let burst=mesh(new THREE.SphereGeometry(.5,16,12),new THREE.MeshBasicMaterial({color:0x9beaff,transparent:true,opacity:.72}),target.g.position.x,1,target.g.position.z);burst.scale.setScalar(.5);let start=performance.now();function anim(){let t=(performance.now()-start)/350;if(t>1){scene.remove(burst);burst.geometry.dispose();burst.material.dispose();return}burst.scale.setScalar(.5+t*3);burst.material.opacity=.72*(1-t);requestAnimationFrame(anim)}anim();if(target.hp<=0){target.alive=false;target.respawnAt=performance.now()+4500;scene.remove(target.g);kills++;if(quest===1)questKills++;if(typeof rx!=='undefined'&&rx.advQuest===rx.tier+1)rx.advKills++;gold+=20;crystals+=target.kind?1:0;herbs++;gainXP(target.kind?60:45);toast('몬스터 처치! +20G · 경험치 획득')}else toast('마력 파동 적중!');updateUI();if(typeof rSave==='function')rSave()}
@@ -257,7 +281,7 @@ let offset=new THREE.Vector3(Math.sin(camYaw)*camDist,4+camPitch*8,Math.cos(camY
 drawMap();renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});updateUI();animate();
 
-const rx={job:'초보자',jobBase:'초보자',tier:0,advQuest:0,advKills:0,skills:[1,1,1,1],evolved:false,fused:false,ore:0,wood:0,inv:0,mount:false,guild:false,guildXp:0,guildLv:1,party:false,raid:0,race:0,duel:0,daily:false,dailyDate:new Date().toDateString(),titles:['초보 모험가'],title:'초보 모험가',house:false,areas:['시작의 마을']};
+const rx={job:'초보자',jobBase:'초보자',jobTrainer:'',tier:0,advQuest:0,advKills:0,skills:[1,1,1,1],evolved:false,fused:false,ore:0,wood:0,inv:0,mount:false,guild:false,guildXp:0,guildLv:1,party:false,raid:0,race:0,duel:0,daily:false,dailyDate:new Date().toDateString(),titles:['초보 모험가'],title:'초보 모험가',house:false,areas:['시작의 마을']};
 const rTabs=[['growth','성장'],['combat','전투'],['bag','가방·장비'],['life','생활'],['quest','퀘스트'],['guild','파티·길드'],['raid','레이드'],['mount','탈것'],['pvp','경쟁'],['world','월드·도감'],['shop','상점']];let rTab='growth';
 function rSave(){try{localStorage.setItem('rpg-systems-v1',JSON.stringify({level,xp,gold,hp,maxhp,points,potions,herbs,crystals,quest,questKills,kills,rx,px:player.position.x,pz:player.position.z}))}catch(e){}}
 function rLoad(){try{let s=JSON.parse(localStorage.getItem('rpg-systems-v1')||'null');if(!s)return;if(Number.isFinite(s.level))level=s.level;if(Number.isFinite(s.xp))xp=s.xp;if(Number.isFinite(s.gold))gold=s.gold;if(Number.isFinite(s.hp))hp=s.hp;if(Number.isFinite(s.maxhp))maxhp=s.maxhp;if(Number.isFinite(s.points))points=s.points;if(Number.isFinite(s.potions))potions=s.potions;if(Number.isFinite(s.herbs))herbs=s.herbs;if(Number.isFinite(s.crystals))crystals=s.crystals;if(Number.isFinite(s.quest))quest=s.quest;if(Number.isFinite(s.questKills))questKills=s.questKills;if(Number.isFinite(s.kills))kills=s.kills;if(s.rx)Object.assign(rx,s.rx);if(rx.job==='초보 모험가'){rx.job='초보자';rx.jobBase='초보자'}if(!rx.jobBase)rx.jobBase=rx.job;if(!Array.isArray(rx.titles))rx.titles=['초보 모험가'];if(!Number.isFinite(rx.advKills))rx.advKills=0;if(!Number.isFinite(rx.advQuest))rx.advQuest=0;if(Number.isFinite(s.px))player.position.x=s.px;if(Number.isFinite(s.pz))player.position.z=s.pz}catch(e){}}
@@ -271,21 +295,13 @@ function rRender(){
  function card(n,d,l,fn,off){let x=document.createElement('div');x.className='sysCard';let b=document.createElement('b');b.textContent=n;let p=document.createElement('p');p.textContent=d;let a=document.createElement('button');a.className='sysAction';a.textContent=l;a.disabled=!!off;a.onclick=()=>{fn();updateUI();rRender()};x.append(b,p,a);out.appendChild(x)}
  function pay(n){if(gold<n){rNote('골드가 부족해.');return false}gold-=n;return true}
  if(rTab==='growth'){
- const jobs=['초보자','전사','마법사'];
- card('직업 선택','현재 직업: '+rx.jobBase+' · 전직 단계: '+rx.tier+'/3','다음 직업 선택',()=>{if(rx.tier>0){rNote('전직을 시작한 뒤에는 직업을 바꿀 수 없어.');return}let idx=jobs.indexOf(rx.jobBase);rx.jobBase=jobs[(idx+1)%jobs.length];rx.job=rx.jobBase;rNote(rx.jobBase+' 직업을 선택했어.')},rx.tier>0);
  const stages=[{lv:5,k:3,label:'1차 전직'},{lv:15,k:5,label:'2차 전직'},{lv:30,k:8,label:'3차 전직'}];
  if(rx.tier<3){
    const st=stages[rx.tier],stageNo=rx.tier+1,active=rx.advQuest===stageNo,ready=active&&rx.advKills>=st.k;
-   const names=rx.jobBase==='초보자'?['초초보자','초초초보자','왕초초초보자']:[rx.jobBase+' 1차',rx.jobBase+' 2차',rx.jobBase+' 3차'];
-   const desc=level<st.lv?'요구 레벨 '+st.lv+' · 현재 레벨 '+level:!active?'요구 레벨 달성 · 전직 시험을 시작할 수 있어':ready?'시험 통과! 전직 완료를 눌러 직업을 바꿔':'전직 시험 진행 중 · '+rx.advKills+'/'+st.k+' 몬스터';
-   card(st.label,desc,ready?'전직 완료':active?'시험 진행 중':'전직 시험 시작',()=>{
-     if(level<st.lv){rNote('레벨 '+st.lv+'이 필요해. 몬스터를 처치해 경험치를 모아.');return}
-     if(!active){rx.advQuest=stageNo;rx.advKills=0;rNote(st.label+' 시험 시작! 몬스터 '+st.k+'마리를 처치해.');return}
-     if(!ready){rNote('시험 진행도 '+rx.advKills+'/'+st.k+'. 주변 몬스터를 처치해.');return}
-     rx.tier=stageNo;rx.advQuest=0;rx.advKills=0;rx.job=names[stageNo-1];rx.titles.push(st.label+' 통과자');rNote('축하해! '+rx.job+' 전직 완료!');
-   },level<st.lv);
- }else card('전직 완료','현재 직업: '+rx.job+' · 모든 전직 단계를 완료했어.','완료',()=>rNote('최종 전직 상태야.'),true);
- card('전직 진행도','현재 '+rx.job+' · 몬스터 처치 '+kills+'회 · 시험 '+rx.advKills+'회','진행도 확인',()=>rNote('레벨 '+level+' / 전직 '+rx.tier+'/3 / 시험 '+rx.advKills+''));
+   const status=rx.tier===0&&!rx.jobTrainer?'마을이장에게 안내를 받은 뒤 전직관을 선택해.':!active?'전직관 '+rx.jobTrainer+'에게 말을 걸어 시험을 시작해.':ready?'시험 통과! '+rx.jobTrainer+'에게 돌아가 전직을 완료해.':'시험 진행 중 · '+rx.advKills+'/'+st.k+' 처치';
+   card(st.label,status,'진행 상황 확인',()=>{if(level<st.lv){rNote('레벨 '+st.lv+'이 필요해. 현재 레벨 '+level);return}if(!rx.jobTrainer){rNote('마을이장과 대화한 뒤 하겐다즈·펠레나·돼지바 한입 추릅·오타크 로드·핫토리 중 한 명을 찾아가.');return}if(ready){rNote(rx.jobTrainer+'에게 돌아가 대화하면 전직이 완료돼.')}else if(active){rNote('전직 시험 '+rx.advKills+'/'+st.k+' 진행 중.')}else{rNote(rx.jobTrainer+'에게 말을 걸어 시험을 시작해.')}});
+ }else card('전직 완료','현재 직업: '+rx.job+' · 3차 전직 완료','완료',()=>rNote('최종 전직 상태야.'),true);
+ card('현재 직업','직업: '+rx.job+' · 전직관: '+(rx.jobTrainer||'미선택'),'정보 확인',()=>rNote('레벨 5부터 직업 전직이 가능해.'));
  card('능력치 분배','남은 포인트: '+points,'생명력 +15',()=>{if(points<1){rNote('포인트가 없어.');return}points--;maxhp+=15;hp=maxhp;rNote('생명력 상승!')},points<1);
  card('칭호 관리','보유: '+rx.titles.join(', '),'칭호 변경',()=>{rx.title=rx.titles[(rx.titles.indexOf(rx.title)+1)%rx.titles.length];updateJobUI();rNote('칭호: '+rx.title)});
  card('일일 보상','매일 한 번 80G와 약초','받기',()=>{if(rx.dailyDate!==new Date().toDateString()){rx.daily=false;rx.dailyDate=new Date().toDateString()}if(rx.daily){rNote('오늘 보상은 이미 받았어.');return}rx.daily=true;gold+=80;herbs++;rNote('80G와 약초 획득!')},rx.daily);
