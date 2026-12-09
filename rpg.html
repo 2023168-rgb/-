@@ -178,9 +178,10 @@ function makeNpc(name,x,z,color,role,lines){
      add(new THREE.SphereGeometry(.14,14,12),M(0x8bdcff),.5,1.75,.1);
    }
    // 팔과 손, 캐릭터마다 다른 소매색
-   limb(-.57,1.35,0,isRabbit?0xeee5dc:isMage?0x9f2637:coatColor);
-   limb(.57,1.35,0,isRabbit?0xeee5dc:isMage?0x9f2637:coatColor);
-   add(new THREE.SphereGeometry(.14,12,10),skinM,-.57,1.0,.02);add(new THREE.SphereGeometry(.14,12,10),skinM,.57,1.0,.02);
+   const armL=limb(-.57,1.35,0,isRabbit?0xeee5dc:isMage?0x9f2637:coatColor);
+   const armR=limb(.57,1.35,0,isRabbit?0xeee5dc:isMage?0x9f2637:coatColor);
+   armL.rotation.z=-Math.PI/2.7;armR.rotation.z=Math.PI/2.7;
+   add(new THREE.SphereGeometry(.14,12,10),skinM,-.82,1.02,.02);add(new THREE.SphereGeometry(.14,12,10),skinM,.82,1.02,.02);
  }
  // 머리 위 이름표와 상호작용 표시
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;const cx=canvas.getContext('2d');
