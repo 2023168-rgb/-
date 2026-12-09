@@ -106,15 +106,30 @@ mesh(new THREE.TorusGeometry(3.4,.35,12,40),goldmat,0,4,-52).rotation.x=0;
 const portalGlow=mesh(new THREE.CircleGeometry(3.1,32),new THREE.MeshBasicMaterial({color:0x3e9dff,transparent:true,opacity:.48,side:THREE.DoubleSide}),0,4,-52);portalGlow.rotation.y=0;
 for(let i=0;i<8;i++){let a=i*Math.PI/4;mesh(new THREE.SphereGeometry(.23,10,8),goldmat,Math.cos(a)*3.4,4+Math.sin(a)*3.4,-52)}
 // Player rig
+// Custom player avatar: articulated, block-proportioned 3D character with layered clothing
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,16);
-const bodyMat=mat(0x3b6fba),skin=mat(0xffd0ae),hair=mat(0x332820),cloth=mat(0xeee2c6);
-const torso=mesh(new THREE.CapsuleGeometry(.48,.85,5,10),bodyMat,0,1.25,0);torso.parent.remove(torso);player.add(torso);torso.position.set(0,1.25,0);
-const head=mesh(new THREE.SphereGeometry(.39,16,12),skin,0,2.2,0);head.parent.remove(head);player.add(head);head.position.set(0,2.2,0);
-const cap=mesh(new THREE.SphereGeometry(.41,14,10),hair,0,2.43,-.04);cap.parent.remove(cap);player.add(cap);cap.position.set(0,2.43,-.04);cap.scale.set(1,.55,1);
-const armL=mesh(new THREE.CapsuleGeometry(.14,.65,4,8),cloth,0,1.35,0);armL.parent.remove(armL);player.add(armL);armL.position.set(-.59,1.35,0);armL.rotation.z=-.22;
-const armR=armL.clone();player.add(armR);armR.position.set(.59,1.35,0);armR.rotation.z=.22;
-const legL=mesh(new THREE.CapsuleGeometry(.18,.6,4,8),mat(0x34475d),0,.42,0);legL.parent.remove(legL);player.add(legL);legL.position.set(-.23,.48,0);
-const legR=legL.clone();player.add(legR);legR.position.set(.23,.48,0);
+const skin=mat(0xf2c7a5),hair=mat(0x29232b),bodyMat=mat(0x315d91),cloth=mat(0xd8e0e9),leather=mat(0x49352d),metal=mat(0xb9c8d8,.42),eyeMat=new THREE.MeshStandardMaterial({color:0x17202c,roughness:.4});
+function avatarPart(geo,material,x,y,z,scale){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;player.add(o);return o}
+const torso=avatarPart(new THREE.BoxGeometry(.92,1.02,.48),bodyMat,0,1.38,0);
+avatarPart(new THREE.BoxGeometry(.58,.58,.035),cloth,0,1.42,.255);
+avatarPart(new THREE.BoxGeometry(.9,.13,.51),leather,0,.93,0);
+avatarPart(new THREE.BoxGeometry(.18,.16,.04),metal,0,.93,.28);
+const head=avatarPart(new THREE.SphereGeometry(.36,28,22),skin,0,2.18,0,[.92,1.05,.9]);
+avatarPart(new THREE.SphereGeometry(.39,24,18),hair,0,2.42,-.045,[1,.48,1.02]);
+for(let i=0;i<5;i++){const bang=avatarPart(new THREE.SphereGeometry(.13,14,12),hair,-.27+i*.135,2.34,.245,[.82,1.25,.7]);bang.rotation.z=(i-2)*-.12}
+for(const x of [-.125,.125])avatarPart(new THREE.SphereGeometry(.045,12,10),eyeMat,x,2.19,.315,[1,1,.45]);
+avatarPart(new THREE.SphereGeometry(.035,10,8),mat(0x9c6256),0,2.04,.32,[1,.55,.5]);
+const armL=avatarPart(new THREE.CapsuleGeometry(.14,.58,6,12),bodyMat,-.59,1.38,0);armL.rotation.z=-.13;
+const armR=avatarPart(new THREE.CapsuleGeometry(.14,.58,6,12),bodyMat,.59,1.38,0);armR.rotation.z=.13;
+for(const x of [-.59,.59])avatarPart(new THREE.SphereGeometry(.145,14,12),skin,x,1.02,.025);
+avatarPart(new THREE.SphereGeometry(.23,16,12),mat(0x557eb1),-.48,1.72,0,[1,.8,1]);
+avatarPart(new THREE.SphereGeometry(.23,16,12),mat(0x557eb1),.48,1.72,0,[1,.8,1]);
+const legL=avatarPart(new THREE.BoxGeometry(.31,.72,.37),mat(0x34445b),-.235,.48,0);
+const legR=avatarPart(new THREE.BoxGeometry(.31,.72,.37),mat(0x34445b),.235,.48,0);
+avatarPart(new THREE.BoxGeometry(.35,.22,.48),leather,-.235,.12,.055);
+avatarPart(new THREE.BoxGeometry(.35,.22,.48),leather,.235,.12,.055);
+const cape=avatarPart(new THREE.BoxGeometry(.78,.92,.09),mat(0x8f3446),0,1.32,-.31);cape.rotation.x=-.08;
+avatarPart(new THREE.BoxGeometry(.22,.24,.12),metal,0,1.72,-.36);
 function makeNpc(name,x,z,color,role,lines){
  const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
  const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:.04});
@@ -251,12 +266,12 @@ function rRender(){
  function card(n,d,l,fn,off){let x=document.createElement('div');x.className='sysCard';let b=document.createElement('b');b.textContent=n;let p=document.createElement('p');p.textContent=d;let a=document.createElement('button');a.className='sysAction';a.textContent=l;a.disabled=!!off;a.onclick=()=>{fn();updateUI();rRender()};x.append(b,p,a);out.appendChild(x)}
  function pay(n){if(gold<n){rNote('골드가 부족해.');return false}gold-=n;return true}
  if(rTab==='growth'){
- const jobs=['전사','마법사','초초보자'];
+ const jobs=['초보자','전사','마법사'];
  card('직업 선택','현재 직업: '+rx.jobBase+' · 전직 단계: '+rx.tier+'/3','다음 직업 선택',()=>{if(rx.tier>0){rNote('전직을 시작한 뒤에는 직업을 바꿀 수 없어.');return}let idx=jobs.indexOf(rx.jobBase);rx.jobBase=jobs[(idx+1)%jobs.length];rx.job=rx.jobBase;rNote(rx.jobBase+' 직업을 선택했어.')},rx.tier>0);
  const stages=[{lv:5,k:3,label:'1차 전직'},{lv:15,k:5,label:'2차 전직'},{lv:30,k:8,label:'3차 전직'}];
  if(rx.tier<3){
    const st=stages[rx.tier],stageNo=rx.tier+1,active=rx.advQuest===stageNo,ready=active&&rx.advKills>=st.k;
-   const names=rx.jobBase==='초초보자'?['초초보자','초초초보자','왕초초초보자']:[rx.jobBase,rx.jobBase+' 2차',rx.jobBase+' 3차'];
+   const names=rx.jobBase==='초보자'?['초초보자','초초초보자','왕초초초보자']:[rx.jobBase+' 1차',rx.jobBase+' 2차',rx.jobBase+' 3차'];
    const desc=level<st.lv?'요구 레벨 '+st.lv+' · 현재 레벨 '+level:!active?'요구 레벨 달성 · 전직 시험을 시작할 수 있어':ready?'시험 통과! 전직 완료를 눌러 직업을 바꿔':'전직 시험 진행 중 · '+rx.advKills+'/'+st.k+' 몬스터';
    card(st.label,desc,ready?'전직 완료':active?'시험 진행 중':'전직 시험 시작',()=>{
      if(level<st.lv){rNote('레벨 '+st.lv+'이 필요해. 몬스터를 처치해 경험치를 모아.');return}
