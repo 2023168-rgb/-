@@ -167,8 +167,6 @@ body.dark .school-map{box-shadow:none}
 <div class="footer">공부 퀘스트 · 기록은 이 기기에 저장돼.</div>
 </main>
 <script>
-const SUPABASE_URL='https://jcptogfwkjpdjzxoootj.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_q6VJZUKKNRL1Uvw0UEd7ZA_4IXlfFqU';
 const $=id=>document.getElementById(id);
 let state={subject:'',grade:5,semester:0,level:'보통',questions:[],index:0,score:0,streak:0,maxStreak:0,runXp:0,history:[]};
 let saved={xp:0,best:0,bestStreak:0};
@@ -681,8 +679,8 @@ function makeExpandedQuestions(subject,g,level,semester){
   const wrongs=(v,steps=[1,2,3])=>steps.map(n=>fmt(v+n)).concat(steps.map(n=>fmt(v-n))).filter(x=>x!==fmt(v)).slice(0,3);
   const difficultyScale=1;
   for(let i=0;i<100;i++){
-   if(semester===1 && i%3===2)continue;
-   if(semester===2 && i%3!==2)continue;
+   // 두 학기 모두 세 가지 유형이 섞이도록 3문제 묶음 단위로 학기를 나눈다.
+   if(Math.floor(i/3)%2 !== semester-1)continue;
    let q='',ans=0,why='',wrong=[];
    if(g===1){
     const a=rand(5,20),b=rand(1,Math.min(10,a));
@@ -818,7 +816,7 @@ let playerPos={x:50,y:91},moveKeys={};const playerEl=$('player'),hintEl=$('mapHi
  btn.disabled=true;btn.textContent='문제 준비 중...';$('chosen').textContent='선택한 학년·학기·난이도에 맞는 문제를 고르고 있어.';
  try{
   state.questions=await buildQuestions();state.totalQuestions=state.questions.length;state.index=0;state.score=0;state.streak=0;state.maxStreak=0;state.runXp=0;state.history=[];state.questionXp=10+state.grade*2+({'이지':0,'보통':5,'하드':10,'인세인':15}[state.level]);$('quizMeta').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.semester+'학기 · '+state.level+' · '+state.totalQuestions+'문제';$('chosen').textContent='';show('game');renderQuestion();
- }catch(err){$('chosen').textContent='문제 생성 실패: '+(err.message||'잠시 후 다시 시도해 줘.');}
+ }catch(err){$('chosen').textContent='문제 준비 실패: '+(err.message||'문제 데이터를 확인해 줘.');}
  finally{btn.disabled=false;btn.textContent='퀘스트 시작!';}
 };
 function renderQuestion(){let q=state.questions[state.index];const shuffledChoices=q.a.map((text,i)=>({text,correct:i===q.c}));for(let i=shuffledChoices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledChoices[i],shuffledChoices[j]]=[shuffledChoices[j],shuffledChoices[i]];}q.a=shuffledChoices.map(x=>x.text);q.c=shuffledChoices.findIndex(x=>x.correct);questionShownAt=Date.now();questionAnswered=false;$('dontKnow').disabled=false;$('dontKnow').classList.remove('hidden');$('qCount').textContent=(state.index+1)+' / '+state.totalQuestions;$('bar').style.width=(state.index/state.totalQuestions*100)+'%';$('question').textContent=q.q;$('streak').textContent='🔥 '+state.streak+'연속';$('feedback').className='feedback hidden';$('next').classList.add('hidden');$('earned').textContent='정답 시 XP +'+state.questionXp;$('answers').innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.lastChild.textContent=a;b.onclick=()=>answer(i);$('answers').appendChild(b)})}
