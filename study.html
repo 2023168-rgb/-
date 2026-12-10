@@ -119,6 +119,34 @@ body.dark .school-map{box-shadow:none}
  .qtext{margin:21px 0 23px;font-size:22px}.result{padding:29px 17px}.bigscore{font-size:62px}
  .row{gap:9px}.row .primary{padding:12px 15px}
 }
+
+/* Top HUD: align every status control to one consistent size */
+.top{min-height:70px;align-items:center}
+.top>div:last-child{gap:9px;flex-wrap:nowrap}
+.stats{gap:8px;flex-wrap:nowrap}
+.top-level-progress,.pill,#themeToggle{
+ height:46px;min-height:46px;display:inline-flex;align-items:center;
+ justify-content:center;box-sizing:border-box;border-radius:13px
+}
+.top-level-progress{width:190px;min-width:190px;padding:7px 12px;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
+.top-level-label{margin:0 0 5px;line-height:1.1}
+.top-level-track{height:6px;flex:none}
+.pill{padding:0 13px;line-height:1;gap:6px}
+#themeToggle{min-width:112px;padding:0 13px;line-height:1}
+@media(max-width:850px){
+ .top{min-height:unset;align-items:center}
+ .top>div:last-child{flex-wrap:wrap}
+ .stats{flex-wrap:wrap}
+}
+@media(max-width:600px){
+ .top{gap:10px}
+ .top>div:last-child{flex-direction:row;align-items:center;flex-wrap:wrap}
+ .stats{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;width:100%}
+ .top-level-progress{width:100%;min-width:0;height:44px;min-height:44px}
+ .pill{height:44px;min-height:44px;padding:0 10px;font-size:10px}
+ #themeToggle{height:44px;min-height:44px;min-width:112px}
+}
+
 </style>
 </head>
 <body><main class="wrap">
