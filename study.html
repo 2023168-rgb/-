@@ -566,29 +566,58 @@ function makeExpandedQuestions(subject,g,level,semester){
   }
   return out;
  }
+
+ // 비수학: 학년·학기별 주제를 분리하고 난이도마다 다른 사고 과제를 사용한다.
+ // 학기 배치는 교과서별 진도 차이가 있어 권장 분류이며, 학교별 순서는 다를 수 있다.
  const allTopics=gradeBank[subject]&&gradeBank[subject][g];
- const split=Math.ceil((allTopics||[]).length/2);
- const topics=(allTopics||[]).slice(semester===1?0:split,semester===1?split:undefined);
- if(!topics||!topics.length)throw new Error(subject+' '+g+'학년 문제 데이터가 없어. 다른 학년 문제로 대체하지 않았어.');
- const taskLabels=[
-  ['개념을 확인해 보자','기본 개념을 정확히 알고 있는지 확인해 봐.'],
-  ['배운 내용을 적용해 보자','배운 개념을 새로운 상황에 적용해 봐.'],
-  ['근거를 생각해 보자','선택한 답이 맞는 까닭을 설명할 수 있는지 생각해 봐.'],
-  ['상황을 분석해 보자','상황에서 중요한 정보를 골라 개념과 연결해 봐.']
- ];
- const wrappers=[
-  q=>q,
-  q=>'수업 시간에 배운 내용을 떠올려 보자. '+q,
-  q=>'복습 문제야. 다음 질문에 가장 알맞은 답을 골라 봐. '+q,
-  q=>'다음 상황을 읽고 핵심 개념을 확인해 보자. '+q,
-  q=>'학기별 복습 문제야. '+q
- ];
- for(let i=0;i<topics.length*wrappers.length;i++){
-  const z=topics[i%topics.length],form=Math.floor(i/topics.length);
-  const q=wrappers[form](z[0]);
+ if(!allTopics||!allTopics.length)throw new Error(subject+' '+g+'학년 문제 데이터가 없어.');
+ const split=Math.ceil(allTopics.length/2);
+ const topics=allTopics.slice(semester===1?0:split,semester===1?split:undefined);
+ if(!topics.length)throw new Error(subject+' '+g+'학년 '+semester+'학기 문제 데이터가 없어.');
+ const modes={
+  '이지':['recall','identify','choose','complete','core'],
+  '보통':['reason','apply','compare','example','infer'],
+  '하드':['misconception','nottrue','evidence','transfer','analyze'],
+  '인세인':['counterexample','evaluate','multistep','generalize','critical']
+ }[level]||['reason','apply','compare','example','infer'];
+ const distractorReasons=(z)=>{
   const wrong=z[1].filter((_,n)=>n!==z[2]);
-  add(`[${taskLabels[li][0]}] ${q}`,z[1][z[2]],wrong,z[3]+' '+taskLabels[li][1]);
- }
+  return [z[3],wrong[0]+'에 관한 설명이기 때문',wrong[1]+'과 관련된 내용이기 때문',wrong[2]+'을 설명하는 내용이기 때문'];
+ };
+ const addSeedVariant=(z,mode,seedNo,variantNo)=>{
+  const correct=String(z[1][z[2]]);
+  const wrong=z[1].filter((_,n)=>n!==z[2]).map(String);
+  let q=z[0],answer=correct,choices=wrong;
+  const topicHint=z[0].replace(/[?？]$/,'');
+  if(mode==='identify'){q='다음 질문에서 확인하려는 내용에 가장 알맞은 답은? '+z[0];}
+  else if(mode==='choose'){q='수업에서 배운 개념을 떠올려 보자. '+z[0];}
+  else if(mode==='complete'){q='빈칸에 들어갈 내용으로 가장 알맞은 것을 고르자. '+z[0];}
+  else if(mode==='core'){q='다음 중 핵심 개념을 정확하게 이해한 답은? '+z[0];}
+  else if(mode==='reason'||mode==='evidence'){
+   q=(mode==='reason'?'정답을 고른 까닭':'정답을 뒷받침하는 근거')+'으로 가장 알맞은 것은? '+z[0];
+   const rs=distractorReasons(z);answer=rs[0];choices=rs.slice(1);
+  }else if(mode==='apply'||mode==='transfer'){
+   q=(mode==='apply'?'배운 내용을 실제 상황에 적용해 보자. ':'새로운 상황에 개념을 옮겨 적용할 때 ')+z[0];
+  }else if(mode==='compare'){
+   q='여러 선택지를 비교해 핵심 개념에 가장 잘 맞는 답을 고르자. '+z[0];
+  }else if(mode==='example'){
+   q='다음 상황을 판단할 때 기준이 되는 개념과 가장 알맞은 답은? '+z[0];
+  }else if(mode==='infer'||mode==='analyze'||mode==='multistep'){
+   q=(mode==='infer'?'주어진 정보에서 추론할 수 있는 답은? ':mode==='analyze'?'조건을 분석하여 가장 타당한 답을 고르자. ':'조건을 차례대로 살펴 최종 판단을 내려 보자. ')+z[0];
+  }else if(mode==='misconception'||mode==='nottrue'||mode==='counterexample'){
+   const pick=(seedNo+variantNo)%wrong.length;
+   answer=wrong[pick];
+   choices=[correct,...wrong.filter((_,n)=>n!==pick)];
+   q=mode==='misconception'?'개념을 잘못 이해한 설명은 무엇일까? '+topicHint+'?':mode==='nottrue'?'다음 중 올바르지 않은 내용은? '+topicHint+'?':'배운 개념이 적용되지 않는 선택지를 고르자. '+topicHint+'?';
+  }else if(mode==='evaluate'||mode==='critical'){
+   q='다음 주장이나 선택지를 비판적으로 살펴 가장 타당한 답을 고르자. '+z[0];
+   const rs=distractorReasons(z);answer=rs[0];choices=rs.slice(1);
+  }else if(mode==='generalize'){
+   q='여러 상황에 공통으로 적용할 수 있는 원리를 생각하며 답을 고르자. '+z[0];
+  }
+  add(q,answer,choices,z[3]+(mode==='reason'||mode==='evidence'||mode==='evaluate'||mode==='critical'?' 정답은 핵심 개념과 제시된 근거가 서로 맞는지 확인해 판단해.':''));
+ };
+ topics.forEach((z,seedNo)=>modes.forEach((mode,variantNo)=>addSeedVariant(z,mode,seedNo,variantNo)));
  return out;
 }
 function buildQuestions(){
