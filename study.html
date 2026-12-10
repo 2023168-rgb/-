@@ -38,7 +38,89 @@ body.dark .school-map{border-color:#40516b;background:#26364a}body.dark .map-gra
 body.dark .back{background:#27354b;border-color:#3a4962;color:#dbe4f2}body.dark .choice{background:#202d42;border-color:#36455d;color:#eaf0fa}body.dark .choice small{color:#a7b4c8}body.dark .choice.selected{background:#293957;border-color:#8097f4;color:#dce5ff}body.dark .step{background:#344158}body.dark .step.on{background:#8298f4}body.dark .question-head{color:#aab5c7}body.dark #qCount{background:#2b3951;color:#b9c8ff}body.dark .progress{background:#303d53}
 body.dark .answer{background:#202d42;border-color:#36455d;color:#edf2fb}body.dark .answer:hover{background:#27364e;border-color:#8297e8}body.dark .answer.correct{background:#174638;border-color:#54c99f;color:#e3fff5}body.dark .answer.wrong{background:#4a2938;border-color:#ec829b;color:#fff0f3}body.dark .letter{background:#30405a;color:#dce5fa}body.dark .feedback,body.dark .review-item{background:#222f44;border-color:#3b4a62;color:#e3eaf5}body.dark .levelbar,body.dark .progress{background:#303d53}body.dark .footer{color:#8190a8}body.dark .muted{color:var(--muted)}body.dark #dontKnow{background:#27354b}body.dark .rank-badge svg{filter:drop-shadow(0 2px 4px #0008)}
 
-</style></head>
+</style>
+<style id="ui-remake-2026">
+/* UI REMAKE: polished study-game dashboard */
+:root{
+ --bg:#f3f5fc;--surface:#fff;--surface-2:#f7f8ff;--ink:#20243a;--muted:#7d849d;
+ --line:#e7e9f4;--blue:#6758e8;--mint:#31b99b;--gold:#f0b64d;--pink:#ed7d9b;
+ --shadow:0 18px 48px rgba(42,39,104,.09)
+}
+body{background:radial-gradient(ellipse at 8% 0%,#e5e2ff 0,transparent 30%),radial-gradient(ellipse at 95% 18%,#dff7f0 0,transparent 27%),var(--bg)}
+.wrap{width:min(1160px,100%);padding:22px 28px 64px}
+.top{top:10px;padding:12px 16px;margin-bottom:25px;border:1px solid #ffffffd9;border-radius:19px;background:#ffffffd9;box-shadow:0 10px 32px #37336d12}
+.brand{font-size:18px;letter-spacing:-.5px}.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#7668f2,#a18af8);box-shadow:0 7px 18px #7668f244}
+.top-level-progress{border:1px solid #e8e9f4;background:#f8f8ff}
+.pill{border-radius:13px;background:#f8f8ff}
+#themeToggle{border-radius:12px;background:#f1efff;border-color:#e5e0ff;color:#6254d6}
+.hero{position:relative;overflow:hidden;margin:4px 0 29px;padding:39px 38px 37px;border-radius:28px;background:linear-gradient(115deg,#5146c9 0%,#7562e9 55%,#a18af5 100%);color:white;box-shadow:0 18px 36px #6758e833}
+.hero:after{content:"✦";position:absolute;right:7%;top:-49px;font-size:220px;line-height:1;color:#ffffff13;transform:rotate(15deg);pointer-events:none}
+.hero .eyebrow{position:relative;z-index:1;color:#dcd8ff;font-size:10px;letter-spacing:2.4px}
+.hero h1{position:relative;z-index:1;margin:13px 0 11px;font-size:clamp(32px,5vw,49px);line-height:1.18;letter-spacing:-1.8px}
+.hero p{position:relative;z-index:1;max-width:600px;color:#eeedff;font-size:14px}
+.section-title{margin:28px 2px 15px;font-size:20px;letter-spacing:-.6px}
+.grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+.subject{min-height:164px;padding:19px;border:1px solid #e8e9f4;border-radius:21px;background:linear-gradient(150deg,#fff,#fbfbff);box-shadow:0 8px 22px #39366e0b}
+.subject:after{right:-17px;top:auto;bottom:-24px;width:100px;height:100px;opacity:.13}
+.subject .emoji{width:49px;height:49px;margin-bottom:18px;border-radius:16px;font-size:25px}
+.subject b{font-size:17px;letter-spacing:-.3px}.subject small{font-size:11px}
+.subject:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 45%,white);box-shadow:0 16px 30px #39366e16}
+#home>.card,.card{margin-top:20px;padding:25px;border:1px solid #e8e9f4;border-radius:22px;background:rgba(255,255,255,.92);box-shadow:var(--shadow)}
+#home>.card>b{font-size:16px}
+#home>.card .levelbar{height:10px;background:#eeeff8}
+.back{border-radius:12px;background:#f4f5fb;border-color:#e7e9f2;color:#626b84}
+.primary{border-radius:13px;background:linear-gradient(130deg,#6255e6,#8979f1);box-shadow:0 8px 18px #6758e83b}
+.steps{gap:9px}.step{height:7px;background:#ececf6}.step.on{background:linear-gradient(90deg,#6355e7,#a08af5)}
+.choice-grid{gap:13px}.choice{min-height:100px;border-radius:17px;background:linear-gradient(145deg,#fafaff,#f4f5ff);border-color:#e8e9f4}
+.choice:hover{background:#f2f0ff;border-color:#c9c2ff}.choice.selected{border:2px solid #7668ed;background:#f0eeff;color:#5548ce;box-shadow:0 7px 18px #7668ed1c}
+.question-head{font-size:12px}#qCount{padding:8px 13px;border-radius:11px;background:#f0efff;color:#6254d6;font-weight:950}
+.progress{height:10px;margin:15px 0 28px;background:#eeeff8}.progress>div{background:linear-gradient(90deg,#6255e6,#38c5a5)}
+.qtext{margin:25px 0 30px;font-size:clamp(22px,3.4vw,31px);line-height:1.55}
+.answers{gap:14px}.answer{min-height:80px;padding:16px;border-radius:17px;background:#fbfbff;border-color:#e8e9f4}
+.answer:hover{transform:translateY(-2px);border-color:#bcb4ff;background:#f7f5ff}
+.letter{width:36px;height:36px;border-radius:12px;background:#efedff;color:#6456d9}
+.feedback{border-radius:16px;background:#f7f7fd;border-color:#e9e8f5}
+.result{padding:40px 28px}.bigscore{font-size:76px;color:#6557e8}
+.review-item{border-radius:15px;background:#f8f8fd}
+.footer{padding-top:32px}
+body.dark{--bg:#101525;--surface:#192238;--surface-2:#202b43;--ink:#f1f3ff;--muted:#a4aec5;--line:#34415c;--blue:#9a8cff;--shadow:0 18px 48px #0004;background:radial-gradient(ellipse at 8% 0%,#29234f 0,transparent 32%),radial-gradient(ellipse at 95% 18%,#173e3a 0,transparent 27%),var(--bg)}
+body.dark .top{background:#182238eF;border-color:#34415c;box-shadow:0 10px 32px #0003}
+body.dark .top-level-progress,body.dark .pill{background:#202b43;border-color:#3b4964}
+body.dark #themeToggle{background:#2c2852;border-color:#4a427e;color:#d8d2ff}
+body.dark .hero{background:linear-gradient(115deg,#302b76,#5145a8 55%,#7058b7);box-shadow:0 18px 36px #0004}
+body.dark .hero .eyebrow{color:#d6d0ff}body.dark .hero p{color:#e4e1ff}
+body.dark .subject{background:linear-gradient(150deg,#1b2740,#202b43);border-color:#35415b}
+body.dark .subject:hover{background:#26334e}
+body.dark #home>.card,body.dark .card{background:#192238;border-color:#34415c;box-shadow:0 15px 40px #0003}
+body.dark #home>.card{background:linear-gradient(120deg,#192238,#202b43)}
+body.dark .back{background:#253149;border-color:#3a4964;color:#dce3f5}
+body.dark .choice{background:linear-gradient(145deg,#202b43,#253149);border-color:#3a4964;color:#f1f3ff}
+body.dark .choice:hover{background:#2b3653;border-color:#8174d8}
+body.dark .choice.selected{background:#342f63;border-color:#a194ff;color:#eeeaff}
+body.dark .answer{background:#202b43;border-color:#3a4964}
+body.dark .answer:hover{background:#2a3651;border-color:#9689f0}
+body.dark .letter{background:#37335f;color:#e2dcff}
+body.dark #qCount{background:#302c57;color:#d8d2ff}
+body.dark .feedback,body.dark .review-item{background:#202b43;border-color:#3a4964}
+body.dark .progress,body.dark #home>.card .levelbar{background:#303b55}
+body.dark .step{background:#303b55}body.dark .step.on{background:#9a8cff}
+body.dark .school-map{box-shadow:none}
+@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.top{position:relative;top:auto}}
+@media(max-width:600px){
+ .wrap{padding:10px 12px 35px}.top{padding:11px;margin-bottom:15px;border-radius:16px}
+ .top>div:last-child{align-items:stretch;gap:8px}.stats{width:100%;gap:7px}.top-level-progress{flex:1;min-width:125px}.pill{font-size:10px;padding:8px}
+ .hero{padding:29px 22px 27px;margin-bottom:22px;border-radius:22px}.hero:after{right:-2%;top:-22px;font-size:150px}
+ .hero h1{font-size:34px}.hero p{font-size:13px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .subject{min-height:142px;padding:15px;border-radius:17px}.subject .emoji{width:43px;height:43px;margin-bottom:13px}
+ .card,#home>.card{padding:18px;border-radius:18px}
+ .choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{min-height:88px;padding:13px 8px;font-size:15px}
+ .answers{grid-template-columns:1fr;gap:9px}.answer{min-height:66px;padding:12px 13px}
+ .qtext{margin:21px 0 23px;font-size:22px}.result{padding:29px 17px}.bigscore{font-size:62px}
+ .row{gap:9px}.row .primary{padding:12px 15px}
+}
+</style>
+</head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">✦</div><span>공부 퀘스트</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="back" id="themeToggle" type="button">다크모드 OFF</button><div class="stats"><div class="top-level-progress"><div class="top-level-label"><span>다음 레벨까지</span><b><span id="topXpRemaining">100</span> XP</b></div><div class="top-level-track"><i id="topXpBar"></i></div></div><span class="pill rank-pill"><span id="rankBadge" class="rank-badge" aria-hidden="true"></span><b id="rank">브론즈1</b> · Lv.<b id="playerLevel">1</b></span><span class="pill">🔥 최고 연속 <b id="best">0</b></span></div></div></header>
 <section id="school" class="school-shell hidden"><div class="hero"><div class="eyebrow">PALGONG SCHOOL · CAMPUS QUEST</div><h1>학교 탐험!</h1><p>교실까지 직접 걸어가서 문 앞에서 과목을 선택해 봐.</p></div><div class="school-head"><h2>🏫 팔공 학교 캠퍼스</h2><span class="school-note">가상의 학교 맵 · 실제 학교 내부 구조와는 달라</span></div><div class="school-map" id="schoolMap"><div class="map-grass"></div><div class="map-yard-label">🌳 운동장 · 화단</div><div class="school-building"></div><div class="school-corridor"></div><div class="school-cross"></div><div class="school-path"></div><div class="school-steps"></div><div class="map-gate">🚪 정문 · 스폰 위치</div><button class="school-room room-math" data-room="수학"><span>➗</span>수학실<small>수학 퀘스트</small></button><button class="school-room room-korean" data-room="국어"><span>📚</span>국어실<small>국어 퀘스트</small></button><button class="school-room room-english" data-room="영어"><span>🔤</span>영어실<small>영어 퀘스트</small></button><button class="school-room room-science" data-room="과학"><span>🧪</span>과학실<small>과학 퀘스트</small></button><button class="school-room room-social" data-room="사회"><span>🌏</span>사회실<small>사회 퀘스트</small></button><div class="player" id="player"><div class="player-head"></div><div class="player-body"></div></div><div class="teacher-npc" id="teacher1" aria-label="김 선생님"><span>👩‍🏫</span><small>김 선생님</small></div><div class="teacher-npc" id="teacher2" aria-label="박 선생님"><span>👨‍🏫</span><small>박 선생님</small></div><div class="teacher-npc" id="teacher3" aria-label="영어 선생님"><span>👩‍🏫</span><small>영어 선생님</small></div></div><div class="map-hint" id="mapHint">WASD로 이동해. 교실 가까이 가면 들어갈 수 있어!</div><div class="school-controls"><span>W · 앞으로</span><span>A · 왼쪽</span><span>S · 뒤로</span><span>D · 오른쪽</span><span>교실 앞에서 클릭 또는 E</span></div></section><section id="home"><div class="hero"><div class="eyebrow">LEARN · PLAY · LEVEL UP</div><h1>공부도 게임처럼,<br>퀘스트 시작!</h1><p>과목, 학년, 난이도를 선택하고 문제를 풀어 XP를 모아 봐.</p></div><div class="section-title">📚 과목 선택</div><div class="grid">
