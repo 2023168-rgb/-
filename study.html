@@ -889,6 +889,21 @@ function makeExpandedQuestions(subject,g,level,semester){
     else{ans=`${a}, ${b}`;q=`이차방정식 (x-${a})(x-${b})=0의 해는?`;wrong=[`${-a}, ${-b}`,`${a+b}, ${a*b}`,`${a}, ${-b}`];why='곱이 0이면 각 인수가 0이 되는 경우를 찾아요.';}
    }
    if(!wrong.length)wrong=wrongs(Number(ans)||1,[1,2,3]);
+   if(li>=2&&g>=3&&typeof ans==='number'&&Number.isFinite(ans)){
+    const baseAnswer=ans;
+    if(li===2){
+     const extra=rand(2,5);
+     q='먼저 다음 문제의 답을 구한 뒤, 그 수에 '+extra+'를 더하면? '+q;
+     ans=baseAnswer+extra;
+     why='먼저 원래 문제의 답 '+baseAnswer+'를 구하고, '+extra+'를 더하면 '+ans+'예요.';
+    }else{
+     const plus=rand(3,7),minus=rand(1,Math.min(plus,4));
+     q='먼저 다음 문제의 답을 구한 뒤, '+plus+'를 더하고 '+minus+'를 빼면? '+q;
+     ans=baseAnswer+plus-minus;
+     why='먼저 원래 문제의 답 '+baseAnswer+'를 구해요. '+plus+'를 더하고 '+minus+'를 빼면 '+ans+'예요.';
+    }
+    wrong=wrongs(ans,[1,2,3]);
+   }
    add(q,ans,wrong,why);
   }
   return out;
@@ -903,10 +918,10 @@ function makeExpandedQuestions(subject,g,level,semester){
  if(!topics.length)throw new Error(subject+' '+g+'학년 '+semester+'학기 문제 데이터가 없어.');
  const modes={
   '이지':['direct','identify','choose','complete','core','focus','check','read','understand','select'],
-  '보통':['direct','identify','choose','complete','core','focus','check','read','understand','select'],
-  '하드':['direct','identify','choose','complete','core','focus','check','read','understand','select'],
-  '인세인':['direct','identify','choose','complete','core','focus','check','read','understand','select']
- }[level]||['direct','identify','choose','complete','core','focus','check','read','understand','select'];
+  '보통':['direct','connect','apply','compare','explain','focus','check','read','understand','select'],
+  '하드':['direct','analyze','condition','compare','evidence','focus','check','reason','understand','select'],
+  '인세인':['direct','infer','evaluate','condition','compare','evidence','focus','reason','connect','challenge']
+ }[level]||['direct','connect','apply','compare','explain','focus','check','read','understand','select'];
  const addSeedVariant=(z,mode)=>{
   const frames={
    direct:'',
@@ -918,7 +933,18 @@ function makeExpandedQuestions(subject,g,level,semester){
    check:'각 선택지를 차례로 살펴보고 답을 골라 봐. ',
    read:'질문을 끝까지 읽고 가장 알맞은 답을 골라 봐. ',
    understand:'배운 개념의 뜻을 생각하며 답을 골라 봐. ',
-   select:'보기 중 질문의 조건에 맞는 답을 선택해 봐. '
+   select:'보기 중 질문의 조건에 맞는 답을 선택해 봐. ',
+   connect:'배운 개념과 문제의 조건을 연결해 답을 골라 봐. ',
+   apply:'개념을 실제 상황에 적용한다는 관점에서 답을 골라 봐. ',
+   compare:'선택지 사이의 차이를 비교해 답을 골라 봐. ',
+   explain:'핵심 개념을 이해한 뒤 가장 알맞은 답을 골라 봐. ',
+   analyze:'질문의 조건을 분석해 가장 타당한 답을 골라 봐. ',
+   condition:'조건을 빠뜨리지 않고 살펴 답을 골라 봐. ',
+   evidence:'문제에서 확인할 수 있는 근거를 바탕으로 답을 골라 봐. ',
+   reason:'개념과 선택지의 관계를 생각해 답을 골라 봐. ',
+   infer:'주어진 정보에서 알 수 있는 내용을 추론해 답을 골라 봐. ',
+   evaluate:'각 선택지의 타당성을 따져 답을 골라 봐. ',
+   challenge:'개념을 정확히 구별해 가장 알맞은 답을 골라 봐. '
   };
   add((frames[mode]||'')+z[0],z[1][z[2]],z[1].filter((_,n)=>n!==z[2]),z[3]);
  };
