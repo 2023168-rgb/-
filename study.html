@@ -296,7 +296,7 @@ themeToggle.onclick=()=>applyTheme(!document.body.classList.contains('dark'));
 let questionShownAt=0, questionAnswered=false;
 function show(id){['home','setup','semester','difficulty','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function gradeName(g){return (g<=6?'초등 ':'중등 ')+(g<=6?g:g-6)+'학년'}
-document.querySelectorAll('.subject').forEach(b=>b.onclick=()=>{state.subject=b.dataset.s;state.grade=0;state.semester=0;$('setupTitle').textContent=state.subject+' · 학년 선택';$('setupHint').textContent='2026년 3월 기준 적용 교육과정으로 학년을 골라 줘.';$('grades').innerHTML='';for(let n=1;n<=9;n++){let x=document.createElement('button');x.className='choice';const label=n<=6?'초등 '+n+'학년':'중등 '+(n-6)+'학년';const curriculum=n===9?'2015 개정 교육과정':'2022 개정 교육과정';x.innerHTML=label+'<small>'+curriculum+' 기준</small>';x.onclick=()=>{state.grade=n;state.semester=0;document.querySelectorAll('#semesters .choice').forEach(v=>v.classList.remove('selected'));$('toDifficulty').disabled=true;document.querySelectorAll('#grades .choice').forEach(v=>v.classList.remove('selected'));x.classList.add('selected');$('setupHint').textContent=label+' · '+curriculum+' 기준 문제를 출제해.';$('toSemester').disabled=false};$('grades').appendChild(x)}$('toSemester').disabled=true;show('setup')});
+document.querySelectorAll('.subject').forEach(b=>b.onclick=()=>{state.subject=b.dataset.s;state.grade=0;state.semester=0;$('setupTitle').textContent=state.subject+' · 학년 선택';$('setupHint').textContent=state.subject==='사회'||state.subject==='과학'?'초등 1~2학년은 통합교과 연계, 3학년부터 해당 교과 내용으로 출제해.':'2026년 적용 교육과정 기준으로 학년을 골라 줘.';$('grades').innerHTML='';const firstGrade=state.subject==='영어'?3:1;for(let n=firstGrade;n<=9;n++){let x=document.createElement('button');x.className='choice';const label=n<=6?'초등 '+n+'학년':'중등 '+(n-6)+'학년';const curriculum=n===9?'2015 개정 교육과정':'2022 개정 교육과정';x.innerHTML=label+'<small>'+curriculum+' 기준</small>';x.onclick=()=>{state.grade=n;state.semester=0;document.querySelectorAll('#semesters .choice').forEach(v=>v.classList.remove('selected'));$('toDifficulty').disabled=true;document.querySelectorAll('#grades .choice').forEach(v=>v.classList.remove('selected'));x.classList.add('selected');$('setupHint').textContent=label+' · '+curriculum+' 기준 문제를 출제해.';$('toSemester').disabled=false};$('grades').appendChild(x)}$('toSemester').disabled=true;show('setup')});
 $('backHome').onclick=()=>show('home');$('backGrade').onclick=()=>show('semester');$('backSemesterGrade').onclick=()=>show('setup');$('toSemester').onclick=()=>{if(state.grade)show('semester')};document.querySelectorAll('#semesters .choice').forEach(b=>b.onclick=()=>{state.semester=Number(b.dataset.semester);document.querySelectorAll('#semesters .choice').forEach(v=>v.classList.remove('selected'));b.classList.add('selected');$('semesterHint').textContent=state.semester+'학기 문제만 출제할게.';$('toDifficulty').disabled=false});$('toDifficulty').onclick=()=>{if(state.semester)show('difficulty')};
 document.querySelectorAll('#levels .choice').forEach(b=>b.onclick=()=>{state.level=b.dataset.level;document.querySelectorAll('#levels .choice').forEach(v=>v.classList.remove('selected'));b.classList.add('selected');$('chosen').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.semester+'학기 · '+state.level;$('start').disabled=false});
 const bank={
@@ -551,7 +551,67 @@ const gradeBankExtras={
 6:[['인터넷에서 찾은 정보를 사용하기 전에 확인할 것은?',['정보의 출처와 작성 날짜','글의 배경색','댓글의 이모티콘 수','글자 크기'],0,'출처와 작성 시점, 근거를 확인해야 정보의 신뢰성을 판단할 수 있어요.']],
 7:[['시에서 같은 소리나 말을 반복하는 효과는?',['운율을 만들고 느낌을 강조한다','인물의 수를 늘린다','시간 순서를 바꾼다','사실 여부를 증명한다'],0,'반복은 리듬을 만들고 특정 느낌이나 의미를 강조해요.']],
 8:[['글쓴이의 관점을 파악하는 데 가장 도움이 되는 것은?',['주장과 근거, 표현에 담긴 태도','문단의 글자 수','종이의 크기','글꼴의 종류'],0,'주장과 근거, 어휘 선택을 살피면 글쓴이의 관점을 파악할 수 있어요.']],
-9:[['주장과 근거의 관계가 올바른 것은?',['근거는 주장을 뒷받침해야 한다','근거는 주장과 관계없어도 된다','주장은 자료 없이 무조건 참이다','근거는 느낌만 나열하면 된다'],0,'근거는 주장이 타당한지 판단할 수 있도록 뒷받침해야 해요.']]
+9:[['주장과 근거의 관계가 올바른 것은?',['근거는 주장을 뒷받침해야 한다','근거는 주장과 관계없어도 된다','주장은 자료 없이 무조건 참이다','근거는 느낌만 나열하면 된다'],0,'근거는 주장이 타당한지 판단할 수 있도록 뒷받침해야 해요.']],
+7:[
+["설명하는 글에서 중심 내용을 찾는 가장 좋은 방법은?",["문단별 중심 문장과 뒷받침 내용을 함께 살핀다","모든 문장을 같은 비중으로 외운다","글쓴이의 이름만 확인한다","가장 긴 문장만 고른다"],0,"중심 내용은 문단의 중심 문장과 이를 뒷받침하는 내용을 함께 살펴 파악해요."],
+["토의에서 의견을 제시할 때 알맞은 방법은?",["주제와 관련된 이유를 들어 말한다","친구의 말을 끊고 반복한다","근거 없이 큰 소리로 주장한다","다른 의견은 듣지 않는다"],0,"토의에서는 주제에 맞는 의견과 타당한 이유를 함께 제시해요."],
+["문학 작품에서 인물의 성격을 짐작할 때 가장 중요한 단서는?",["인물의 말과 행동","책의 쪽수","글자의 크기","작가의 출생 연도만"],0,"인물의 말과 행동, 다른 인물과의 관계를 살펴 성격을 짐작해요."]
+],
+8:[
+["글에서 사실과 의견을 구별하는 기준으로 알맞은 것은?",["자료로 참과 거짓을 확인할 수 있는지 살핀다","문장이 길면 사실이라고 본다","느낌이 강하면 사실이라고 본다","글쓴이가 유명한지만 본다"],0,"사실은 자료로 확인할 수 있고, 의견은 판단이나 생각이 담긴 표현이에요."],
+["주장하는 글의 설득력을 높이는 방법은?",["주장과 관련된 믿을 만한 근거를 제시한다","주장과 관계없는 사례를 많이 넣는다","반대 의견을 무조건 비난한다","같은 문장을 반복한다"],0,"주장을 뒷받침하는 타당하고 믿을 만한 근거가 필요해요."],
+["비유적 표현을 해석할 때 알맞은 방법은?",["앞뒤 문맥과 표현 대상의 공통점을 살핀다","낱말을 사전 뜻 그대로만 읽는다","문장 부호만 센다","글의 순서를 바꾼다"],0,"비유는 표현 대상 사이의 공통점을 문맥 속에서 파악해야 해요."]
+],
+9:[
+["매체 자료의 신뢰성을 판단할 때 가장 먼저 확인할 것은?",["정보의 출처와 근거, 작성 시점","조회 수와 댓글 수만","제목의 자극적인 정도","사진의 색감"],0,"출처와 근거, 작성 시점 등을 확인해야 정보의 신뢰성을 판단할 수 있어요."],
+["토론에서 반론을 제기하는 방법으로 가장 적절한 것은?",["상대 주장의 근거를 검토하고 논리적으로 반박한다","상대방의 성격을 공격한다","주제와 관계없는 사례를 든다","목소리를 높여 말을 막는다"],0,"반론은 상대 주장의 근거와 논리를 검토해 제시해야 해요."],
+["문학 작품의 주제를 파악할 때 함께 살펴볼 요소는?",["인물·사건·배경과 결말","글자 수와 쪽수","출판사의 위치만","문단의 길이만"],0,"인물과 사건, 배경, 결말이 어떻게 연결되는지 살피면 주제를 이해하는 데 도움이 돼요."]
+],
+7:[
+["지도에서 축척이 1:50,000일 때 지도상 2cm는 실제 몇 km일까?",["0.5km","1km","2km","5km"],1,"실제 거리는 2cm × 50,000 = 100,000cm이고, 이는 1km예요."],
+["기후가 지역 주민의 생활 모습에 영향을 주는 사례는?",["강수량이 많은 지역에서 비에 대비한 생활 방식이 발달한다","기후와 관계없이 모든 집의 모습이 같다","기온은 농업과 관계가 없다","강수량은 식생에 영향을 주지 않는다"],0,"기후와 지형 같은 자연환경은 주거와 농업 등 생활 모습에 영향을 줘요."],
+["자원이 한정되어 있어 선택할 때 포기한 것의 가치를 무엇이라고 할까?",["기회비용","생산량","수요량","분업"],0,"기회비용은 어떤 선택을 할 때 포기한 대안 중 가장 큰 가치예요."]
+],
+8:[
+["민주 사회에서 권력을 나누어 맡도록 하는 원리와 가장 관련 있는 것은?",["권력 분립","독재","세습","검열"],0,"권력 분립은 국가 권력이 한곳에 집중되는 것을 막기 위한 원리예요."],
+["시장 가격이 오를 때 일반적으로 나타날 수 있는 변화는?",["수요량은 줄고 공급량은 늘어날 수 있다","수요량과 공급량이 언제나 모두 줄어든다","가격은 수요와 관계없다","공급량은 가격과 무관하게 항상 같다"],0,"다른 조건이 같다면 가격 상승은 수요량 감소와 공급량 증가로 이어질 수 있어요."],
+["인권을 보장하기 위한 제도적 장치로 알맞은 것은?",["헌법에 기본권을 규정한다","다수의 의견이면 소수의 권리를 무시한다","법 적용을 사람마다 다르게 한다","표현의 자유를 모두 금지한다"],0,"헌법은 국민의 기본권을 보장하고 국가 권력을 제한하는 기준이 돼요."]
+],
+9:[
+["산업화가 진행되면서 나타날 수 있는 사회 변화는?",["도시 인구와 산업 노동자의 비중이 커진다","모든 사람이 농촌으로 이동한다","교통과 통신이 사라진다","생산 활동이 모두 가정 안에서만 이루어진다"],0,"산업화는 공업과 도시의 성장, 직업 구조의 변화 등을 가져올 수 있어요."],
+["역사 자료를 해석할 때 자료의 작성 시기와 작성자를 살피는 까닭은?",["당시의 상황과 자료에 담긴 관점을 파악하기 위해","자료의 글자 수를 세기 위해","자료를 무조건 사실로 믿기 위해","현재의 기준만으로 과거를 판단하기 위해"],0,"자료가 만들어진 시대와 작성자의 관점을 고려해야 역사적 맥락을 이해할 수 있어요."],
+["민주 사회에서 갈등을 해결하는 바람직한 방법은?",["대화와 토론, 법과 제도에 따른 조정","힘이 센 집단의 뜻만 따르기","상대 집단의 참여를 막기","사실 확인 없이 소문을 퍼뜨리기"],0,"민주 사회에서는 대화와 토론, 공정한 절차를 통해 갈등을 조정해요."]
+],
+7:[
+["물질의 세 가지 상태에 대한 설명으로 알맞은 것은?",["기체는 담긴 용기 전체로 퍼질 수 있다","고체는 담는 그릇 모양에 따라 모양이 바뀐다","액체는 부피와 모양이 모두 일정하다","기체는 흐르지 않는다"],0,"기체는 모양과 부피가 일정하지 않아 용기 전체로 퍼져요."],
+["생태계에서 생산자에 해당하는 생물은?",["빛에너지를 이용해 양분을 만드는 식물","다른 생물을 먹는 사자","죽은 생물을 분해하는 곰팡이","동물의 사체를 먹는 일부 생물"],0,"식물은 광합성으로 양분을 만드는 생산자예요."],
+["태양계 행성에 대한 설명으로 알맞은 것은?",["행성은 태양 주위를 공전한다","모든 행성은 스스로 빛을 낸다","행성은 모두 크기와 온도가 같다","태양은 행성 중 하나다"],0,"행성은 태양의 중력에 이끌려 태양 주위를 공전해요."]
+],
+8:[
+["전기 회로에서 전류가 흐르기 위한 조건은?",["전지가 포함된 닫힌 회로가 만들어져야 한다","전선이 중간에서 끊어져야 한다","스위치가 항상 열려 있어야 한다","전구가 회로와 떨어져 있어야 한다"],0,"전류가 흐르려면 전류가 이어질 수 있는 닫힌 회로가 필요해요."],
+["힘을 받는 물체의 운동 변화로 알맞은 것은?",["속력이나 운동 방향이 달라질 수 있다","질량이 반드시 사라진다","색깔이 항상 변한다","온도가 반드시 0도가 된다"],0,"힘은 물체의 운동 상태나 모양을 변화시킬 수 있어요."],
+["생물이 자손을 만드는 과정에 대한 설명으로 알맞은 것은?",["생식은 생물의 종을 이어 가는 데 중요하다","생식은 모든 생물에게 필요 없는 과정이다","자손은 부모와 항상 완전히 무관하다","생식은 물질의 상태 변화이다"],0,"생식은 생물이 자손을 만들어 종을 이어 가는 과정이에요."]
+],
+9:[
+["유전 형질이 자손에게 전달되는 데 직접 관여하는 물질은?",["유전자","전분","물","산소"],0,"유전 정보는 DNA의 특정 부분인 유전자에 담겨 전달돼요."],
+["화학 변화가 일어났음을 판단하는 근거로 알맞은 것은?",["새로운 물질이 생성되었는지 확인한다","물체의 위치만 바뀌었는지 본다","모양만 바뀌면 모두 화학 변화라고 한다","크기가 작아지면 반드시 화학 변화라고 한다"],0,"화학 변화에서는 기존 물질과 성질이 다른 새로운 물질이 생성돼요."],
+["달의 모양이 날짜에 따라 달라져 보이는 주된 까닭은?",["달이 지구 주위를 공전하며 보이는 밝은 부분이 달라지기 때문","달이 스스로 모양을 바꾸기 때문","지구가 하루마다 크기가 달라지기 때문","태양이 달 주위를 공전하기 때문"],0,"달이 지구 주위를 공전하면서 태양빛을 받는 부분 중 지구에서 보이는 모양이 달라져요."]
+],
+7:[
+["빈칸에 알맞은 말을 고르세요. “My brother ___ soccer every Sunday.”",["play","plays","playing","played"],1,"주어 My brother는 3인칭 단수이고 현재의 습관이므로 plays를 써요."],
+["“Where are you from?”에 알맞은 대답은?",["I’m from Korea.","I’m twelve years old.","I like pizza.","It’s Monday."],0,"Where are you from?은 출신이나 온 곳을 묻는 표현이에요."],
+["다음 문장의 뜻으로 알맞은 것은? “There are two books on the desk.”",["책상 위에 책 두 권이 있다","책상 아래에 책 한 권이 있다","책상 위에 연필 두 자루가 있다","책상이 두 개 있다"],0,"There are는 여러 개의 사물이나 사람이 있음을 나타내요."]
+],
+8:[
+["빈칸에 알맞은 말을 고르세요. “She is ___ than her sister.”",["tall","taller","tallest","more tall"],1,"두 대상을 비교할 때 짧은 형용사 tall에는 -er를 붙여 taller라고 해요."],
+["다음 문장에서 현재진행형을 고르세요.",["They play soccer every day.","They are playing soccer now.","They played soccer yesterday.","They will play soccer tomorrow."],1,"현재진행형은 be동사와 동사-ing 형태로 지금 진행 중인 일을 나타내요."],
+["“I have to finish my homework.”의 뜻은?",["나는 숙제를 끝내야 한다","나는 숙제를 끝냈다","나는 숙제를 하고 싶지 않다","나는 숙제를 끝낼 수 있었다"],0,"have to는 의무나 필요를 나타내며 ‘~해야 한다’는 뜻이에요."]
+],
+9:[
+["수동태 문장으로 알맞은 것은?",["The cake made my sister.","The cake was made by my sister.","My sister was make the cake.","The cake making my sister."],1,"수동태는 be동사와 과거분사를 사용해 행위를 받는 대상을 주어로 나타내요."],
+["빈칸에 알맞은 관계대명사는? “The boy ___ lives next door is kind.”",["who","where","when","what"],0,"사람을 선행사로 하고 뒤에서 주어 역할을 할 때 who를 쓸 수 있어요."],
+["현재완료 문장의 의미로 알맞은 것은? “She has visited Jeju twice.”",["그녀는 제주를 두 번 방문한 적이 있다","그녀는 지금 제주에 살고 있다","그녀는 내일 제주에 갈 것이다","그녀는 제주를 한 번도 방문하지 않았다"],0,"현재완료는 과거의 경험을 나타낼 수 있어요."]
+]
 },
 '사회':{
 1:[['횡단보도를 안전하게 건너는 행동은?',['초록불을 확인하고 좌우를 살핀다','차가 오는지 보지 않는다','빨간불에 바로 건넌다','도로에서 뛰어논다'],0,'교통 신호와 주변을 살피고 안전하게 건너야 해요.']],
@@ -773,7 +833,8 @@ function makeExpandedQuestions(subject,g,level,semester){
   out.push([q,a,a.indexOf(String(correct)),why]);
  };
  if(subject==='수학'){
-  const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+  const rangeFactor=[0.35,0.55,0.78,1][li];
+  const rand=(min,max)=>Math.floor(min+Math.random()*(Math.max(0,(max-min)*rangeFactor)+1));
   const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
   const wrongs=(v,steps=[1,2,3])=>steps.map(n=>fmt(v+n)).concat(steps.map(n=>fmt(v-n))).filter(x=>x!==fmt(v)).slice(0,3);
   const difficultyScale=1;
@@ -828,7 +889,7 @@ function makeExpandedQuestions(subject,g,level,semester){
     else{ans=`${a}, ${b}`;q=`이차방정식 (x-${a})(x-${b})=0의 해는?`;wrong=[`${-a}, ${-b}`,`${a+b}, ${a*b}`,`${a}, ${-b}`];why='곱이 0이면 각 인수가 0이 되는 경우를 찾아요.';}
    }
    if(!wrong.length)wrong=wrongs(Number(ans)||1,[1,2,3]);
-   add(`[${['기초 확인','개념 이해','응용·분석','심화 추론'][li]}] ${q}`,ans,wrong,why);
+   add(q,ans,wrong,why);
   }
   return out;
  }
@@ -843,47 +904,25 @@ function makeExpandedQuestions(subject,g,level,semester){
  const modes={
   '이지':['recall','identify','choose','complete','core'],
   '보통':['reason','apply','compare','example','infer'],
-  '하드':['misconception','nottrue','evidence','transfer','analyze'],
-  '인세인':['counterexample','evaluate','multistep','generalize','critical']
+  '하드':['check','analyze','transfer','focus','infer'],
+  '인세인':['challenge','analyze','transfer','focus','infer']
  }[level]||['reason','apply','compare','example','infer'];
- const distractorReasons=(z)=>{
-  const wrong=z[1].filter((_,n)=>n!==z[2]);
-  return [z[3],wrong[0]+'에 관한 설명이기 때문',wrong[1]+'과 관련된 내용이기 때문',wrong[2]+'을 설명하는 내용이기 때문'];
+ const addSeedVariant=(z,mode)=>{
+  let q=z[0];
+  if(mode==='identify')q='핵심 개념을 확인해 보자. '+z[0];
+  else if(mode==='choose')q='배운 내용을 떠올려 가장 알맞은 답을 고르자. '+z[0];
+  else if(mode==='complete')q='문제의 조건을 읽고 알맞은 답을 고르자. '+z[0];
+  else if(mode==='core')q='핵심 내용을 정확히 이해했는지 확인해 보자. '+z[0];
+  else if(mode==='reason')q='문제의 조건과 개념을 연결해 답을 고르자. '+z[0];
+  else if(mode==='apply'||mode==='transfer')q='배운 개념을 새로운 상황에 적용한다는 관점에서 답을 고르자. '+z[0];
+  else if(mode==='compare')q='선택지를 하나씩 비교해 가장 알맞은 답을 고르자. '+z[0];
+  else if(mode==='example')q='개념의 의미를 생각하며 알맞은 답을 고르자. '+z[0];
+  else if(mode==='infer')q='제시된 조건에서 알 수 있는 내용을 바탕으로 답을 고르자. '+z[0];
+  else if(mode==='check'||mode==='analyze'||mode==='focus')q='문제의 핵심 조건을 빠뜨리지 말고 분석해 답을 고르자. '+z[0];
+  else if(mode==='challenge')q='개념을 정확히 구분하여 가장 알맞은 답을 고르자. '+z[0];
+  add(q,z[1][z[2]],z[1].filter((_,n)=>n!==z[2]),z[3]);
  };
- const addSeedVariant=(z,mode,seedNo,variantNo)=>{
-  const correct=String(z[1][z[2]]);
-  const wrong=z[1].filter((_,n)=>n!==z[2]).map(String);
-  let q=z[0],answer=correct,choices=wrong;
-  const topicHint=z[0].replace(/[?？]$/,'');
-  if(mode==='identify'){q='다음 질문에서 확인하려는 내용에 가장 알맞은 답은? '+z[0];}
-  else if(mode==='choose'){q='수업에서 배운 개념을 떠올려 보자. '+z[0];}
-  else if(mode==='complete'){q='빈칸에 들어갈 내용으로 가장 알맞은 것을 고르자. '+z[0];}
-  else if(mode==='core'){q='다음 중 핵심 개념을 정확하게 이해한 답은? '+z[0];}
-  else if(mode==='reason'||mode==='evidence'){
-   q=(mode==='reason'?'정답을 고른 까닭':'정답을 뒷받침하는 근거')+'으로 가장 알맞은 것은? '+z[0];
-   const rs=distractorReasons(z);answer=rs[0];choices=rs.slice(1);
-  }else if(mode==='apply'||mode==='transfer'){
-   q=(mode==='apply'?'배운 내용을 실제 상황에 적용해 보자. ':'새로운 상황에 개념을 옮겨 적용할 때 ')+z[0];
-  }else if(mode==='compare'){
-   q='여러 선택지를 비교해 핵심 개념에 가장 잘 맞는 답을 고르자. '+z[0];
-  }else if(mode==='example'){
-   q='다음 상황을 판단할 때 기준이 되는 개념과 가장 알맞은 답은? '+z[0];
-  }else if(mode==='infer'||mode==='analyze'||mode==='multistep'){
-   q=(mode==='infer'?'주어진 정보에서 추론할 수 있는 답은? ':mode==='analyze'?'조건을 분석하여 가장 타당한 답을 고르자. ':'조건을 차례대로 살펴 최종 판단을 내려 보자. ')+z[0];
-  }else if(mode==='misconception'||mode==='nottrue'||mode==='counterexample'){
-   const pick=(seedNo+variantNo)%wrong.length;
-   answer=wrong[pick];
-   choices=[correct,...wrong.filter((_,n)=>n!==pick)];
-   q=mode==='misconception'?'개념을 잘못 이해한 설명은 무엇일까? '+topicHint+'?':mode==='nottrue'?'다음 중 올바르지 않은 내용은? '+topicHint+'?':'배운 개념이 적용되지 않는 선택지를 고르자. '+topicHint+'?';
-  }else if(mode==='evaluate'||mode==='critical'){
-   q=mode==='critical'?'선택지의 근거가 개념과 정확히 연결되는지 따져 보자. '+z[0]:'다음 주장이나 선택지를 비판적으로 살펴 가장 타당한 답을 고르자. '+z[0];
-   const rs=distractorReasons(z);answer=rs[0];choices=rs.slice(1);
-  }else if(mode==='generalize'){
-   q='여러 상황에 공통으로 적용할 수 있는 원리를 생각하며 답을 고르자. '+z[0];
-  }
-  add(q,answer,choices,z[3]+(mode==='reason'||mode==='evidence'||mode==='evaluate'||mode==='critical'?' 정답은 핵심 개념과 제시된 근거가 서로 맞는지 확인해 판단해.':''));
- };
- topics.forEach((z,seedNo)=>modes.forEach((mode,variantNo)=>addSeedVariant(z,mode,seedNo,variantNo)));
+ topics.forEach(z=>modes.forEach(mode=>addSeedVariant(z,mode)));
  return out;
 }
 function buildQuestions(){
