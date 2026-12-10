@@ -84,7 +84,7 @@ themeToggle.onclick=()=>applyTheme(!document.body.classList.contains('dark'));
 let questionShownAt=0, questionAnswered=false;
 function show(id){['home','setup','difficulty','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function gradeName(g){return (g<=6?'초등 ':'중등 ')+(g<=6?g:g-6)+'학년'}
-document.querySelectorAll('.subject').forEach(b=>b.onclick=()=>{state.subject=b.dataset.s;state.grade=0;$('setupTitle').textContent=state.subject+' · 학년 선택';$('grades').innerHTML='';for(let n=1;n<=9;n++){let x=document.createElement('button');x.className='choice';x.innerHTML=(n<=6?'초등 ':'중등 ')+(n<=6?n:n-6)+'학년<small>'+(n<=6?'초등 교육과정':'중학교 교육과정')+'</small>';x.onclick=()=>{state.grade=n;document.querySelectorAll('#grades .choice').forEach(v=>v.classList.remove('selected'));x.classList.add('selected');$('toDifficulty').disabled=false};$('grades').appendChild(x)}$('toDifficulty').disabled=true;show('setup')});
+document.querySelectorAll('.subject').forEach(b=>b.onclick=()=>{state.subject=b.dataset.s;state.grade=0;$('setupTitle').textContent=state.subject+' · 학년 선택';$('setupHint').textContent='2026년 3월 기준 적용 교육과정으로 학년을 골라 줘.';$('grades').innerHTML='';for(let n=1;n<=9;n++){let x=document.createElement('button');x.className='choice';const label=n<=6?'초등 '+n+'학년':'중등 '+(n-6)+'학년';const curriculum=n===9?'2015 개정 교육과정':'2022 개정 교육과정';x.innerHTML=label+'<small>'+curriculum+' 기준</small>';x.onclick=()=>{state.grade=n;document.querySelectorAll('#grades .choice').forEach(v=>v.classList.remove('selected'));x.classList.add('selected');$('setupHint').textContent=label+' · '+curriculum+' 기준 문제를 출제해.';$('toDifficulty').disabled=false};$('grades').appendChild(x)}$('toDifficulty').disabled=true;show('setup')});
 $('backHome').onclick=()=>show('home');$('backGrade').onclick=()=>show('setup');$('toDifficulty').onclick=()=>{if(state.grade)show('difficulty')};
 document.querySelectorAll('#levels .choice').forEach(b=>b.onclick=()=>{state.level=b.dataset.level;document.querySelectorAll('#levels .choice').forEach(v=>v.classList.remove('selected'));b.classList.add('selected');$('chosen').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.level;$('start').disabled=false});
 const bank={
@@ -328,6 +328,7 @@ gradeBank['영어'][9]=[
  ['“If I were you, I would study more.”는 어떤 문장 구조일까?',['가정법','명령문','감탄문','의문문'],0,'현재 사실과 다른 상황을 가정하는 표현이에요.'],
  ['관계대명사 who가 주로 가리키는 것은?',['사람','장소','시간','이유'],0,'who는 사람을 선행사로 하는 관계대명사예요.']
 ];
+// 2026학년도 기준: 초1~6·중1~2는 2022 개정, 중3은 2015 개정 교육과정 적용.
 function makeExpandedQuestions(subject,g,level){
  const li={'이지':0,'보통':1,'하드':2,'인세인':3}[level]??1;
  const band=g<=2?0:g<=4?1:g<=6?2:3,out=[];
