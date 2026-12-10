@@ -49,6 +49,82 @@ body.dark .muted,body.dark .question-head{color:#aab5c7}
 .rank-badge{width:29px;height:29px;display:inline-grid;place-items:center;flex:none}
 .rank-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px #0002)}
 body.dark .rank-badge svg{filter:drop-shadow(0 2px 4px #0008)}
+
+/* Complete visual refresh */
+:root{--ink:#202938;--muted:#738096;--blue:#526fe5;--mint:#27a889}
+body{background:#f2f5fa;color:var(--ink);background-image:radial-gradient(ellipse at 8% 0%,#e2eaff 0,transparent 34%),radial-gradient(ellipse at 100% 20%,#e8f8f3 0,transparent 28%)}
+.wrap{max-width:1040px;padding:26px 22px 64px}
+.top{padding:13px 16px;background:#ffffffd9;border:1px solid #e4e9f2;border-radius:18px;box-shadow:0 8px 30px #2438580a;backdrop-filter:blur(12px);margin-bottom:26px}
+.brand{font-size:20px;letter-spacing:-.5px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#526fe5,#8d7af0);color:#fff}
+.stats{gap:7px}.pill{border-radius:12px;background:#f7f9fd;border-color:#e6ebf3;padding:9px 12px;font-size:12px}
+#themeToggle{border:1px solid #e2e7f0;background:#f6f8fc;color:#4b5a70;padding:10px 13px}
+.hero{padding:35px 5px 25px}.eyebrow{font-size:11px;font-weight:900;letter-spacing:2.2px;color:#536fe1}
+.hero h1{font-size:clamp(34px,5.8vw,53px);letter-spacing:-1.8px;line-height:1.16;margin:13px 0}
+.hero p{font-size:15px;color:#778397}
+.section-title{font-size:19px;letter-spacing:-.4px;margin:24px 0 13px}
+.grid{gap:13px}
+.subject{position:relative;overflow:hidden;text-align:left;padding:19px 16px 17px;min-height:142px;border-radius:17px;background:#fff;border:1px solid #e5eaf2;box-shadow:0 5px 16px #253b5b08}
+.subject:after{content:"";position:absolute;width:66px;height:66px;border-radius:50%;right:-23px;top:-24px;background:var(--accent);opacity:.09}
+.subject .emoji{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,var(--accent) 13%,white);font-size:24px;margin:0 0 15px}
+.subject b{font-size:17px;letter-spacing:-.3px}.subject small{font-size:12px;color:#8792a3}
+.subject[data-s="영어"]{--accent:#8c7be8}
+.subject:hover{transform:translateY(-3px);border-color:#b9c7f6;box-shadow:0 12px 24px #304a7614}
+.card{border:1px solid #e3e9f2;border-radius:19px;background:#fff;padding:24px;box-shadow:0 10px 30px #2339570a}
+#home>.card{margin-top:25px;background:linear-gradient(120deg,#fff,#f8faff)}
+#home>.card>b{font-size:16px}
+.levelbar{height:8px;background:#edf1f7;border-radius:99px;margin:13px 0 7px}.levelbar i{border-radius:99px;background:linear-gradient(90deg,#5c7bed,#37b99a)}
+.back{border:1px solid #e4e9f1;background:#f6f8fb;color:#56647a;border-radius:10px;padding:10px 14px}
+.primary{border-radius:11px;background:linear-gradient(135deg,#526fe5,#6e82eb);box-shadow:0 5px 12px #526fe52b;padding:13px 19px}
+.primary:not(:disabled):hover{filter:brightness(1.05);transform:translateY(-1px)}
+.choice-grid{gap:11px}
+.choice{border:1px solid #e5eaf2;border-radius:14px;background:#fbfcfe;padding:18px 14px;min-height:94px;color:#263348}
+.choice:hover{border-color:#aebdf1;background:#f7f8ff}
+.choice.selected{background:#eef2ff;border:1.5px solid #627be6;color:#3e58c6;box-shadow:inset 0 0 0 1px #627be61a}
+.choice small{color:#8994a5}
+.steps{gap:8px;margin-bottom:22px}.step{height:6px;background:#edf0f5;border-radius:99px}.step.on{background:#5c78e8}
+.question-head{font-size:13px;color:#7b8799}
+#qCount{background:#f0f3fa;color:#536fe5;padding:7px 11px;border-radius:9px}
+.progress{height:9px;border-radius:99px;background:#edf1f7;margin:14px 0 26px}.progress>div{border-radius:99px;background:linear-gradient(90deg,#526fe5,#35b99a)}
+.qtext{font-size:clamp(23px,3.8vw,32px);letter-spacing:-.6px;line-height:1.48;margin:23px 0 28px}
+.answers{gap:12px}
+.answer{min-height:76px;padding:14px 16px;border-radius:14px;background:#fbfcff;border-color:#e4e9f1;color:#273449;line-height:1.45}
+.answer:hover{background:#f7f9ff;border-color:#b9c7f6}
+.letter{width:33px;height:33px;border-radius:10px;background:#edf1fa;color:#5b6d94;font-weight:900}
+.answer.correct{background:#eaf8f3;border-color:#4cbb99;color:#176e55}
+.answer.wrong{background:#fff0f2;border-color:#e78da0;color:#a3334c}
+.feedback{border-radius:13px;padding:17px 18px;white-space:pre-line;background:#f5f7fb;color:#39475c}
+.row{margin-top:23px}
+#dontKnow{background:#f7f8fb}
+.result{padding:32px 24px}.bigscore{font-size:68px;letter-spacing:-3px;color:#526fe5}
+.result h2{letter-spacing:-.7px}.review-item{border:1px solid #e9edf4;background:#f8f9fc;border-radius:13px;padding:16px}
+.footer{padding-top:12px;color:#9aa4b3}
+body.dark{background:#101725;background-image:radial-gradient(ellipse at 5% 0%,#1c2a49 0,transparent 36%),radial-gradient(ellipse at 100% 25%,#142d31 0,transparent 30%);color:#edf2fb}
+body.dark .top{background:#182235e8;border-color:#2c3a52;box-shadow:0 8px 30px #0002}
+body.dark .pill,body.dark #themeToggle{background:#202d43;border-color:#35445e;color:#e7edf8}
+body.dark .hero p,body.dark .subject small{color:#a6b3c8}
+body.dark .subject{background:#1a263a;border-color:#34435c;box-shadow:none}
+body.dark .subject .emoji{background:#2b3850}
+body.dark #home>.card,body.dark .card{background:#192538;border-color:#34435b;box-shadow:none}
+body.dark .back{background:#27354b;border-color:#3a4962;color:#dbe4f2}
+body.dark .choice{background:#202d42;border-color:#36455d;color:#eaf0fa}
+body.dark .choice small{color:#a7b4c8}
+body.dark .choice.selected{background:#293957;border-color:#8097f4;color:#dce5ff}
+body.dark .answer{background:#202d42;border-color:#36455d;color:#edf2fb}
+body.dark .answer:hover{background:#27364e;border-color:#8297e8}
+body.dark .letter{background:#30405a;color:#dce5fa}
+body.dark #qCount{background:#2b3951;color:#b9c8ff}
+body.dark .feedback,body.dark .review-item{background:#222f44;border-color:#3b4a62;color:#e3eaf5}
+body.dark .levelbar,body.dark .progress{background:#303d53}
+body.dark .footer{color:#8190a8}
+@media(max-width:700px){
+ .wrap{padding:12px 12px 38px}.top{padding:12px;gap:12px;align-items:stretch}.top>div:last-child{width:100%;justify-content:space-between}
+ .stats{width:100%}.pill{padding:8px 9px}.hero{padding:25px 3px 18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .subject{min-height:128px;padding:15px}.subject .emoji{width:39px;height:39px;margin-bottom:12px}
+ .card{padding:17px;border-radius:16px}.choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.choice{padding:15px 9px}
+ .answers{grid-template-columns:1fr;gap:9px}.answer{min-height:66px}.qtext{margin:19px 0 22px}
+ .row{gap:9px}.row>*{max-width:100%}.result{padding:24px 15px}
+}
+
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">✦</div><span>공부 퀘스트</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="back" id="themeToggle" type="button">다크모드 OFF</button><div class="stats"><span class="pill">⭐ XP <b id="xp">0</b></span><span class="pill rank-pill"><span id="rankBadge" class="rank-badge" aria-hidden="true"></span><b id="rank">브론즈1</b> · Lv.<b id="playerLevel">1</b></span><span class="pill">🔥 최고 연속 <b id="best">0</b></span></div></div></header>
@@ -58,7 +134,7 @@ body.dark .rank-badge svg{filter:drop-shadow(0 2px 4px #0008)}
 <button class="subject" data-s="사회"><span class="emoji">🌏</span><b>사회</b><small>역사 · 지리 · 사회생활</small></button>
 <button class="subject" data-s="과학"><span class="emoji">🧪</span><b>과학</b><small>생명 · 지구 · 물질</small></button>
 <button class="subject" data-s="영어"><span class="emoji">🔤</span><b>영어</b><small>알파벳 · 단어 · 문장 · 읽기</small></button>
-</div><div class="card"><b>🎯 오늘의 목표</b><p class="muted">문제 10개를 풀고 나만의 공부 기록을 쌓아 보자.</p><div class="row"><span class="muted">한 판에 문제 10개 · 정답마다 XP 지급</span><button class="back" id="reset">기록 초기화</button></div><div class="levelbar"><i id="xpBar"></i></div><small class="muted" id="levelProgress"></small></section>
+</div><div class="card"><b>🎯 오늘의 목표</b><p class="muted">문제 10개를 풀고 나만의 공부 기록을 쌓아 보자.</p><div class="row"><span class="muted">한 판에 문제 10개 · 정답마다 XP 지급</span><button class="back" id="reset">기록 초기화</button></div><div class="levelbar"><i id="xpBar"></i></div><small class="muted" id="levelProgress"></small></div></section>
 <section id="setup" class="hidden"><div class="card"><div class="steps"><i class="step on"></i><i class="step"></i><i class="step"></i></div><button class="back" id="backHome">← 과목 다시 선택</button><div class="section-title" id="setupTitle">학년 선택</div><div class="choice-grid" id="grades"></div><div class="row"><span class="muted" id="setupHint">공부할 학년을 골라 줘.</span><button class="primary" id="toDifficulty" disabled>다음 →</button></div></div></section>
 <section id="difficulty" class="hidden"><div class="card"><div class="steps"><i class="step on"></i><i class="step on"></i><i class="step"></i></div><button class="back" id="backGrade">← 학년 다시 선택</button><div class="section-title">⚡ 난이도 선택</div><div class="choice-grid" id="levels">
 <button class="choice" data-level="이지">🟢 이지<small>개념 확인과 쉬운 문제</small></button><button class="choice" data-level="보통">🔵 보통<small>기본 응용 문제</small></button><button class="choice" data-level="하드">🟠 하드<small>생각이 필요한 문제</small></button><button class="choice" data-level="인세인">🔴 인세인<small>도전! 어려운 문제</small></button></div><div class="row"><span class="muted" id="chosen"></span><button class="primary" id="start" disabled>퀘스트 시작!</button></div></div></section>
