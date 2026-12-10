@@ -455,6 +455,7 @@ saved.bestStreak=Math.max(0,Number(saved.bestStreak??saved.best)||0);
 function currentSeasonKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function syncMonthlySeason(){const key=currentSeasonKey();if(saved.seasonKey!==key){saved.seasonKey=key;saved.xp=0;saved.best=0;saved.bestStreak=0;saved.seasonStartedAt=Date.now();localStorage.setItem('studyQuestSave',JSON.stringify(saved));}}
 syncMonthlySeason();
+setInterval(()=>{const previousSeason=saved.seasonKey;syncMonthlySeason();if(saved.seasonKey!==previousSeason){save();renderProfile();}},60000);
 
 delete saved.coins;delete saved.boosts;delete saved.hints;
 const rankEmblems=[
