@@ -460,7 +460,7 @@ function makeExpandedQuestions(subject,g,level){
   for(let i=0;i<100;i++){
    let q='',ans=0,why='',wrong=[];
    if(g===1){
-    const a=rand(5,30*difficultyScale),b=rand(1,Math.min(20*difficultyScale,a));
+    const a=rand(5,20),b=rand(1,Math.min(10,a));
     if(i%3===0){ans=a+b;q=`${a} + ${b} = ?`;why=`${a}와 ${b}를 더하면 ${ans}예요.`;}
     else if(i%3===1){ans=a-b;q=`${a} - ${b} = ?`;why=`${a}에서 ${b}를 빼면 ${ans}예요.`;}
     else{ans=Math.max(a,b);const other=Math.min(a,b);q=`${a}와 ${b} 중 더 큰 수는?`;ans=other===ans?a:ans;wrong=[fmt(other),fmt(ans+1),fmt(Math.max(0,ans-1))];why=`${ans}가 ${other}보다 커요.`;}
