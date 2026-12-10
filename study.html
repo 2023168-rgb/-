@@ -1026,6 +1026,7 @@ gradeBank['국어'][9]=gradeBank['국어'][9].filter(q=>!/[A-Za-z]/.test(q[0]));
 gradeBank['국어'][9].push(['논설문에서 반론을 예상하고 다루는 효과는?',['주장의 타당성을 더 설득력 있게 드러낸다','주제와 관계없는 내용을 늘린다','근거를 없앤다','글의 목적을 숨긴다'],0,'예상되는 반론을 검토하면 주장의 타당성을 분명히 할 수 있어요.'],['인용한 자료를 글에 사용할 때 지켜야 할 것은?',['출처를 정확히 밝힌다','출처를 감춘다','문장을 마음대로 바꿔 원문처럼 쓴다','작성자를 지운다'],0,'다른 사람의 자료를 활용할 때는 출처를 밝혀야 해요.'],['문맥에 따라 단어의 의미가 달라질 수 있음을 확인하는 방법은?',['앞뒤 문장과 글의 상황을 함께 살핀다','글자 수만 센다','문장 부호만 확인한다','첫 음절만 읽는다'],0,'단어의 의미는 문맥과 상황을 함께 살펴야 해요.']);
 
 function makeExpandedQuestions(subject,g,level,semester){
+ g=Number(g);semester=Number(semester);
  const li={'이지':0,'보통':1,'하드':2,'인세인':3}[level]??1;
  const out=[];
  const add=(q,correct,wrong,why)=>{
@@ -1183,7 +1184,8 @@ function makeExpandedQuestions(subject,g,level,semester){
 }
 function buildQuestions(){
  const examLevel=state.mode==='exam'?({'이지':'보통','보통':'하드','하드':'인세인','인세인':'인세인'}[state.level]||state.level):state.level;
- const pool=makeExpandedQuestions(state.subject,state.grade,examLevel,state.semester);
+ const selectedGrade=Number(state.grade),selectedSemester=Number(state.semester);
+ const pool=makeExpandedQuestions(state.subject,selectedGrade,examLevel,selectedSemester);
  if(!Array.isArray(pool)||pool.length<10)throw new Error(state.subject+' '+gradeName(state.grade)+' '+state.semester+'학기 문제 데이터가 부족해.');
  const unique=[];
  const seen=new Set();
