@@ -328,25 +328,77 @@ gradeBank['영어'][9]=[
  ['“If I were you, I would study more.”는 어떤 문장 구조일까?',['가정법','명령문','감탄문','의문문'],0,'현재 사실과 다른 상황을 가정하는 표현이에요.'],
  ['관계대명사 who가 주로 가리키는 것은?',['사람','장소','시간','이유'],0,'who는 사람을 선행사로 하는 관계대명사예요.']
 ];
-function buildQuestions(){
- const g=state.grade;
- let pool=state.subject==='수학'?makeMathQuestions(g):gradeBank[state.subject][g].map(x=>x.slice());
- // 난이도는 학년을 바꾸지 않고, 같은 학년의 개념을 더 직접적으로 또는 여러 단계로 생각하게 하는 방식으로 적용.
- const levelIndex={'이지':0,'보통':1,'하드':2,'인세인':3}[state.level];
- if(state.subject==='수학' && g<=6 && levelIndex>=2){
-   const extra = g<=2
-    ? [['다음 중 10이 되도록 빈칸에 알맞은 수는? 6 + □ = 10',['3','4','5','6'],1,'10에서 6을 빼면 4예요.']]
-    : g<=4
-    ? [['한 상자에 24개씩 든 연필 3상자는 모두 몇 개일까?',['62개','68개','72개','78개'],2,'24 × 3 = 72예요.']]
-    : [['전체 80쪽 중 3/4을 읽었다면 읽은 쪽수는?',['40쪽','50쪽','60쪽','70쪽'],2,'80 × 3/4 = 60쪽이에요.']];
-   pool=pool.concat(extra);
+function makeExpandedQuestions(subject,g,level){
+ const li={'이지':0,'보통':1,'하드':2,'인세인':3}[level]??1,out=[];
+ const add=(q,correct,wrong,why)=>{
+  const opts=[String(correct),...wrong.map(String)],shift=(out.length*7+g*3+li)%4;
+  const a=opts.slice(shift).concat(opts.slice(0,shift));
+  out.push([q,a,a.indexOf(String(correct)),why]);
+ };
+ for(let i=0;i<100;i++){
+  const n=i+1,a=((i*7+g*11+li*13)%19)+2,b=((i*5+g*3+li*7)%13)+2;
+  if(subject==='수학'){
+   if(g<=2){const x=a+li*3,y=b;if(i%2===0){const v=x+y;add(`${x} + ${y} = ?`,v,[v+1,v-1,v+2],`더하면 ${v}예요.`)}else{const v=x+y;add(`${v} - ${y} = ?`,x,[x+1,x-1,x+2],`빼면 ${x}예요.`)}}
+   else if(g<=4){const x=a%9+2,y=b%8+2,v=x*y;if(i%2===0)add(`${x} × ${y} = ?`,v,[v+x,v-y,v+2],`곱하면 ${v}예요.`);else add(`${v} ÷ ${x} = ?`,y,[y+1,y-1,y+2],`나누면 몫은 ${y}예요.`)}
+   else if(g<=6){if(i%3===0){const d=2+i%7,x=1+i%(d-1),v=x+1;add(`${x}/${d} + 1/${d} = ?`,`${v}/${d}`,[`${x}/${d+1}`,`${v}/${d+1}`,`${x+1}/${d+1}`],`분모가 같으므로 분자끼리 더해요.`)}else if(i%3===1){const x=2+i%8,y=3+(i*3)%8,v=x*y;add(`${x}cm × ${y}cm 직사각형의 넓이는?`,`${v}㎠`,[`${x+y}㎠`,`${v+2}㎠`,`${v+10}㎠`],`가로와 세로를 곱해요.`)}else{const v=40+(i%8)*20;add(`${v}의 25%는?`,String(v/4),[String(v/2),String(v/5),String(v/10)],`25%는 1/4이에요.`)}}
+   else{const x=a%9+2,y=b%9+2;if(g===7){const v=x*y;add(`${x}x = ${v}일 때 x는?`,y,[y+1,y-1,y+2],`양변을 ${x}로 나누면 x=${y}예요.`)}else if(g===8){const v=x*y+3;add(`${x}x + 3 = ${v}일 때 x는?`,y,[y+1,y-1,y+2],`양변에서 3을 빼고 나누면 x=${y}예요.`)}else{const v=x*x;add(`x² = ${v}를 만족하는 양수 x는?`,x,[x+1,x-1,v],`${x}×${x}=${v}예요.`)}}
+  }else{
+   const data={
+    '국어':[
+     ['문장의 끝에 쓰는 문장 부호는?','마침표',['쉼표','괄호','따옴표'],'평서문은 보통 마침표로 끝나요.'],
+     ['글의 중심 내용을 찾을 때 살펴볼 것은?','중심 문장',['글자 수','쪽수','글씨 크기'],'중심 문장은 가장 중요한 생각을 담아요.'],
+     ['인물의 마음을 짐작하는 단서는?','말과 행동',['이름의 길이','문단 수','글자 색깔'],'말과 행동을 통해 인물의 마음을 짐작해요.'],
+     ['토론에서 반론할 때 중요한 것은?','주장의 근거 검토',['상대 비난','목소리 키우기','주제 바꾸기'],'근거와 논리를 살펴 반론해야 해요.'],
+     ['설명문에 예시를 넣는 까닭은?','내용을 쉽게 이해시키기',['분량만 늘리기','주제를 감추기','결론 없애기'],'예시는 설명을 구체적으로 이해하도록 도와요.'],
+     ['사실에 해당하는 것은?','확인할 수 있는 내용',['개인적인 느낌','좋고 싫음','바람이나 희망'],'사실은 근거로 참과 거짓을 확인할 수 있어요.'],
+     ['낱말의 뜻을 문맥으로 짐작할 때 볼 것은?','앞뒤 문장',['종이 크기','글자 색깔','문장 개수만'],'주변 문장이 뜻을 이해하는 단서가 돼요.'],
+     ['시에서 운율을 만드는 요소는?','소리나 리듬의 반복',['인물의 직업','출판사 이름','사건의 시간표'],'소리와 리듬의 반복은 운율을 만들어요.']
+    ],
+    '사회':[
+     ['지도에서 기본 방위를 나타내는 것은?','동·서·남·북',['위·아래·왼쪽·오른쪽','봄·여름·가을·겨울','아침·점심·저녁·밤'],'방위는 동서남북으로 방향을 나타내요.'],
+     ['다수결을 할 때 함께 지켜야 할 것은?','소수 의견 존중',['소수 의견 무시','토론 금지','결과 강요'],'다수결을 하더라도 소수 의견을 존중해야 해요.'],
+     ['지역마다 생활 모습이 다른 까닭은?','자연환경과 역사가 다르기 때문',['모든 환경이 같기 때문','계절이 없기 때문','사람들이 모두 같은 일을 해서'],'환경과 역사, 문화가 생활 모습에 영향을 줘요.'],
+     ['헌법의 중요한 역할은?','국민의 기본권 보장',['모든 권리 없애기','권력 집중','법 적용하지 않기'],'헌법은 국민의 기본권을 보장해요.'],
+     ['수요가 늘고 공급이 그대로라면 가격은 일반적으로?','오를 가능성이 커진다',['반드시 0원이 된다','내릴 가능성이 커진다','상품이 사라진다'],'다른 조건이 같다면 수요 증가는 가격 상승 요인이에요.'],
+     ['세계화의 모습으로 알맞은 것은?','나라 사이 교류가 활발해짐',['국가 간 교류 중단','정보 전달 중단','모든 문화가 사라짐'],'교통과 통신의 발달로 교류가 활발해졌어요.'],
+     ['역사 자료를 살펴볼 때 중요한 태도는?','시대와 출처 확인',['출처 무시하기','현재 기준만 적용하기','한 자료만 무조건 믿기'],'자료의 시대와 목적, 출처를 함께 살펴야 해요.'],
+     ['지방 자치의 의미는?','지역 주민이 지역 일을 결정한다',['주민 참여 금지','중앙 정부가 모든 일을 직접 한다','지역마다 법이 전혀 없다'],'지역의 일을 주민과 지방자치단체가 결정해요.']
+    ],
+    '과학':[
+     ['식물이 광합성에 주로 필요한 것은?','빛·물·이산화 탄소',['산소·모래·소금','기름·흙만','달빛·설탕'],'식물은 빛에너지를 이용해 양분을 만들어요.'],
+     ['힘의 단위는?','뉴턴(N)',['줄(J)','와트(W)','볼트(V)'],'힘의 크기는 뉴턴으로 나타내요.'],
+     ['생물의 기본 구조 단위는?','세포',['원자','암석','행성'],'세포는 생물체를 이루는 기본 단위예요.'],
+     ['액체가 기체로 변하는 상태 변화는?','기화',['응고','융해','승화'],'기화는 액체가 기체로 변하는 현상이에요.'],
+     ['전압이 일정할 때 저항이 커지면 전류는?','작아진다',['커진다','항상 무한대가 된다','두 배가 된다'],'옴의 법칙에 따라 전류가 작아져요.'],
+     ['우리가 살고 있는 태양계 행성은?','지구',['금성','목성','화성'],'지구는 태양 주위를 도는 행성이에요.'],
+     ['먹이 사슬에서 스스로 양분을 만드는 생물은?','생산자',['소비자','포식자','기생자만'],'식물과 같은 생산자는 양분을 만들어요.'],
+     ['철이 녹스는 것은 어떤 변화일까?','화학 변화',['상태 변화','모양 변화만','위치 변화'],'녹이 생기며 새로운 물질이 만들어져요.']
+    ],
+    '영어':[
+     ['“apple”의 뜻은?','사과',['책','물','학교'],'apple은 사과라는 뜻이에요.'],
+     ['“book”의 뜻은?','책',['친구','물','사과'],'book은 책이라는 뜻이에요.'],
+     ['“happy”의 뜻은?','행복한',['작은','빠른','슬픈'],'happy는 행복한이라는 뜻이에요.'],
+     ['“She ___ a student.”에 알맞은 말은?','is',['am','are','be'],'She에는 be동사 is를 써요.'],
+     ['“They ___ friends.”에 알맞은 말은?','are',['am','is','be'],'They에는 are를 써요.'],
+     ['“yesterday”의 뜻은?','어제',['오늘','내일','항상'],'yesterday는 어제라는 뜻이에요.'],
+     ['“play”의 과거형은?','played',['plays','playing','plaied'],'일반동사 play의 과거형은 played예요.'],
+     ['“beautiful”의 뜻은?','아름다운',['빠른','작은','어려운'],'beautiful은 아름다운이라는 뜻이에요.']
+    ]
+   }[subject]||[];
+   const z=data[i%data.length];
+   const forms=li===0?['기초 확인: ','알맞은 답을 고르세요. ']:li===1?['다음 설명에 맞는 답은? ','내용을 이해하고 답하세요. ']:li===2?['개념을 적용해 판단하세요. ','다음 상황에서 알맞은 것은? ']:['배운 내용을 종합해 판단하세요. ','가장 타당한 답을 고르세요. '];
+   const variants=['','다시 확인하면, ','핵심 개념 문제: ','다음 문항의 정답은? '];
+   add(forms[i%2]+variants[Math.floor(i/2)%4]+z[0],z[1],z[2],z[3]);
+  }
  }
- // 중복 문제는 한 세트에 한 번만 출제한다. 현재 학년별로 등록된 문제 수만큼 출제.
- const unique=[];
- const seen=new Set();
+ return out;
+}
+function buildQuestions(){
+ const pool=makeExpandedQuestions(state.subject,state.grade,state.level);
+ const unique=[],seen=new Set();
  for(const item of pool){if(!seen.has(item[0])){seen.add(item[0]);unique.push(item)}}
  for(let i=unique.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[unique[i],unique[j]]=[unique[j],unique[i]];}
- return unique.slice(0,10).map(x=>({q:x[0],a:x[1].map(String),c:x[2],why:x[3]}));
+ return unique.slice(0,100).map(x=>({q:x[0],a:x[1].map(String),c:x[2],why:x[3]}));
 }
 let playerPos={x:50,y:91},moveKeys={};const playerEl=$('player'),hintEl=$('mapHint'),roomSpots={수학:{x:29.5,y:30.5},국어:{x:70.5,y:30.5},영어:{x:29.5,y:77},과학:{x:70.5,y:77},사회:{x:50,y:49.5}};let nearbyRoom='';function drawPlayer(){playerEl.style.left=playerPos.x+'%';playerEl.style.top=playerPos.y+'%';let best=999;nearbyRoom='';for(const [name,p] of Object.entries(roomSpots)){const d=Math.hypot((playerPos.x-p.x)*.75,playerPos.y-p.y);if(d<best){best=d;nearbyRoom=name}}if(best>10)nearbyRoom='';document.querySelectorAll('.school-room').forEach(b=>b.classList.toggle('near',b.dataset.room===nearbyRoom));hintEl.textContent=nearbyRoom?nearbyRoom+'실 앞이야! 클릭하거나 E를 눌러 들어가자.':'WASD로 이동해. 교실 가까이 가면 들어갈 수 있어!'}function movePlayer(){let dx=(moveKeys.d?1:0)-(moveKeys.a?1:0),dy=(moveKeys.s?1:0)-(moveKeys.w?1:0);if(dx||dy){const n=Math.hypot(dx,dy);playerPos.x=Math.max(4,Math.min(96,playerPos.x+dx/n*.42));playerPos.y=Math.max(5,Math.min(94,playerPos.y+dy/n*.42));drawPlayer()}}document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowleft','arrowdown','arrowright'].includes(k)){if(!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))e.preventDefault();moveKeys[{arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'}[k]||k]=true}if(k==='e'&&nearbyRoom)enterRoom(nearbyRoom)});document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();moveKeys[{arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'}[k]||k]=false});window.addEventListener('blur',()=>moveKeys={});setInterval(movePlayer,16);drawPlayer();const teacherRoutes=[{id:'teacher1',points:[[50,49],[25,49],[25,27],[50,27],[75,27],[75,49],[50,49]]},{id:'teacher2',points:[[50,49],[72,49],[72,72],[50,72],[28,72],[28,49],[50,49]]},{id:'teacher3',points:[[50,25],[50,49],[38,49],[38,72],[50,72],[62,72],[62,49],[50,25]]}];const teacherState=teacherRoutes.map(r=>({route:r,index:0,x:r.points[0][0],y:r.points[0][1]}));setInterval(()=>{teacherState.forEach(t=>{const target=t.route.points[(t.index+1)%t.route.points.length],dx=target[0]-t.x,dy=target[1]-t.y,d=Math.hypot(dx,dy);if(d<.65){t.index=(t.index+1)%t.route.points.length}else{t.x+=dx/d*.22;t.y+=dy/d*.22}const el=$(t.route.id);el.style.left=t.x+'%';el.style.top=t.y+'%'})},180);function enterRoom(subject){if(!nearbyRoom||nearbyRoom!==subject){hintEl.textContent='교실 문 가까이 걸어가야 들어갈 수 있어!';return}const b=document.querySelector('.subject[data-s="'+subject+'"]');if(b)b.click()}document.querySelectorAll('.school-room').forEach(b=>b.addEventListener('click',()=>enterRoom(b.dataset.room)));drawPlayer();$('start').onclick=()=>{state.questions=buildQuestions();state.totalQuestions=state.questions.length;state.index=0;state.score=0;state.streak=0;state.runXp=0;state.history=[];state.questionXp=10+state.grade*2+({'이지':0,'보통':5,'하드':10,'인세인':15}[state.level]);$('quizMeta').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.level+' · '+state.totalQuestions+'문제';show('game');renderQuestion()};
 function renderQuestion(){let q=state.questions[state.index];const shuffledChoices=q.a.map((text,i)=>({text,correct:i===q.c}));for(let i=shuffledChoices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledChoices[i],shuffledChoices[j]]=[shuffledChoices[j],shuffledChoices[i]];}q.a=shuffledChoices.map(x=>x.text);q.c=shuffledChoices.findIndex(x=>x.correct);questionShownAt=Date.now();questionAnswered=false;$('dontKnow').disabled=false;$('dontKnow').classList.remove('hidden');$('qCount').textContent=(state.index+1)+' / '+state.totalQuestions;$('bar').style.width=(state.index/state.totalQuestions*100)+'%';$('question').textContent=q.q;$('streak').textContent='🔥 '+state.streak+'연속';$('feedback').className='feedback hidden';$('next').classList.add('hidden');$('earned').textContent='정답 시 XP +'+state.questionXp;$('answers').innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.lastChild.textContent=a;b.onclick=()=>answer(i);$('answers').appendChild(b)})}
