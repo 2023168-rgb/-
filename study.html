@@ -449,6 +449,18 @@ function makeExpandedQuestions(subject,g,level){
   out.push([q,a,a.indexOf(String(correct)),why]);
  };
  if(subject==='수학'){
+  // 수학은 학년별 전용 문항을 사용한다.
+  const exactMathTopics=g<=6?makeElementaryMathQuestions(g):makeMathQuestions(g);
+  for(let i=0;i<100;i++){
+   const z=exactMathTopics[i%exactMathTopics.length];
+   const v=Math.floor(i/exactMathTopics.length);
+   const options=z[1],correctIndex=z[2];
+   const wrong=options.filter((_,n)=>n!==correctIndex);
+   add(['기초 확인','개념 이해','응용·분석','심화 추론'][li]+': '+(v?['문제를 풀어 보세요. ','개념을 확인해 봅시다. ','다음 상황에 적용해 보세요. ','한 번 더 생각해 보세요. '][v%4]:'')+z[0]+' (연습 '+(i+1)+')',options[correctIndex],wrong,z[3]);
+  }
+  return out;
+ }
+ if(false){
   for(let i=0;i<100;i++){
    const a=2+((i*7+g*11+li*13)%19),b=2+((i*5+g*3+li*7)%13),n=i+1;
    if(g<=2){
