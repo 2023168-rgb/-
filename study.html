@@ -1047,18 +1047,25 @@ function makeExpandedQuestions(subject,g,level,semester){
    if(Math.floor(i/3)%2 !== semester-1)continue;
    let q='',ans=0,why='',wrong=[];
    if(g===1){
-    const a=rand(5,20),b=rand(1,Math.min(10,a));
-    if(i%3===0){ans=a+b;q=`${a} + ${b} = ?`;why=`${a}와 ${b}를 더하면 ${ans}예요.`;}
-    else if(i%3===1){ans=a-b;q=`${a} - ${b} = ?`;why=`${a}에서 ${b}를 빼면 ${ans}예요.`;}
-    else{ans=Math.max(a,b);const other=Math.min(a,b);q=`${a}와 ${b} 중 더 큰 수는?`;ans=other===ans?a:ans;wrong=[fmt(other),fmt(ans+1),fmt(Math.max(0,ans-1))];why=`${ans}가 ${other}보다 커요.`;}
+    const cap=semester===1?9:20;
+    if(i%3===0){const a=rand(1,cap-1),b=rand(1,cap-a);ans=a+b;q=a+' + '+b+' = ?';why=a+'와 '+b+'를 더하면 '+ans+'예요.';}
+    else if(i%3===1){const a=rand(1,cap),b=rand(1,a);ans=a-b;q=a+' - '+b+' = ?';why=a+'에서 '+b+'를 빼면 '+ans+'예요.';}
+    else{const a=rand(1,cap),b=rand(1,cap);ans=Math.max(a,b);wrong=[fmt(Math.min(a,b)),fmt(ans+1),fmt(Math.max(0,ans-1))];q=a+'와 '+b+' 중 더 큰 수는?';why=ans+'가 '+Math.min(a,b)+'보다 커요.';}
    }else if(g===2){
-    const a=rand(2,9),b=rand(2,9);
-    if(i%3===0){ans=a*b;q=a+' × '+b+' = ?';why=a+'를 '+b+'번 더하면 '+ans+'예요.';}
-    else if(i%3===1){const x=rand(2,9),y=rand(2,9);ans=x*y;q='곱셈표를 이용해 '+x+' × '+y+'를 계산하면?';why=x+'를 '+y+'번 더하면 '+ans+'예요.';}
-    else{const cm=rand(2,18),add=rand(1,9);ans=cm+add;q='길이가 '+cm+'cm인 끈에 '+add+'cm를 더 이어 붙였어. 전체 길이는?';why=cm+'+'+add+' = '+ans+'cm예요.';}
+    if(semester===1){
+     const a=rand(100,450),b=rand(20,Math.min(400,850-a));
+     if(i%3===0){ans=a+b;q=a+' + '+b+' = ?';why='자리값을 맞춰 더하면 '+ans+'이에요.';}
+     else if(i%3===1){const x=rand(200,850),y=rand(10,Math.min(190,x));ans=x-y;q=x+' - '+y+' = ?';why='자리값을 맞춰 빼면 '+ans+'이에요.';}
+     else{const x=rand(100,800),y=rand(100,900);ans=Math.max(x,y);wrong=[fmt(Math.min(x,y)),fmt(ans+10),fmt(Math.max(0,ans-10))];q=x+'와 '+y+' 중 더 큰 수는?';why=ans+'가 더 큰 수예요.';}
+    }else{
+     const a=rand(2,9),b=rand(2,9);
+     if(i%3===0){ans=a*b;q=a+' × '+b+' = ?';why=a+'를 '+b+'번 더하면 '+ans+'예요.';}
+     else if(i%3===1){const x=rand(2,9),y=rand(2,9);ans=x*y;q='곱셈표를 이용해 '+x+' × '+y+'를 계산하면?';why=x+'를 '+y+'번 더하면 '+ans+'예요.';}
+     else{const x=rand(2,9),y=rand(2,9);ans=x*y;q='한 줄에 '+x+'개씩 '+y+'줄로 놓인 물건은 모두 몇 개일까?';why=x+' × '+y+' = '+ans+'개예요.';}
+    }
    }else if(g===3){
     const a=rand(3,12),b=rand(2,9);
-    if(i%3===0){ans=a*b;q=`${a} × ${b} = ?`;why=`곱셈 결과는 ${ans}예요.`;}
+    if(i%3===0){if(semester===1){const x=rand(100,700),y=rand(100,900-x);ans=x+y;q=x+' + '+y+' = ?';why='세 자리 수의 덧셈으로 '+ans+'을 구해요.';}else{ans=a*b;q=`${a} × ${b} = ?`;why=`곱셈 결과는 ${ans}예요.`;}}
     else if(i%3===1){ans=a;q=`${a*b} ÷ ${b} = ?`;why=`${b} × ${a} = ${a*b}이므로 몫은 ${a}예요.`;}
     else if(semester===2){
      const kind=i%9;
@@ -1068,10 +1075,17 @@ function makeExpandedQuestions(subject,g,level,semester){
      else{const d=rand(3,8),n=rand(1,d-1);ans=n<d?'진분수':'가분수';q=`${n}/${d}는 어떤 종류의 분수일까?`;wrong=['가분수','대분수','자연수'].filter(x=>x!==ans);wrong=wrong.slice(0,3);while(wrong.length<3)wrong.push('단위분수');why='분자가 분모보다 작으면 진분수예요.';}
     }else{const d=rand(3,9),n=rand(1,d-2);ans=`${n+1}/${d}`;q=`${n}/${d}와 ${n+1}/${d} 중 더 큰 분수는?`;wrong=[`${n}/${d}`,`${n+2}/${d}`,`${n+1}/${d+1}`];why='분모가 같으면 분자가 큰 분수가 더 커요.';}
    }else if(g===4){
-    const a=rand(1200,8900),b=rand(100,Math.min(4000,a));
-    if(i%3===0){ans=a+b;q=`${a.toLocaleString('ko-KR')} + ${b.toLocaleString('ko-KR')} = ?`;why=`자리값을 맞춰 더하면 ${ans.toLocaleString('ko-KR')}이에요.`;}
-    else if(i%3===1){ans=a-b;q=`${a.toLocaleString('ko-KR')} - ${b.toLocaleString('ko-KR')} = ?`;why=`자리값을 맞춰 빼면 ${ans.toLocaleString('ko-KR')}이에요.`;}
-    else{ans=90;q='직각의 크기는 몇 도일까?';wrong=['45°','60°','180°'];why='직각은 90°예요.';}
+    if(semester===1){
+     const a=rand(1200,8900),b=rand(100,Math.min(900,a));
+     if(i%3===0){ans=a+b;q=a.toLocaleString('ko-KR')+' + '+b.toLocaleString('ko-KR')+' = ?';why='자리값을 맞춰 더하면 '+ans.toLocaleString('ko-KR')+'이에요.';}
+     else if(i%3===1){ans=a-b;q=a.toLocaleString('ko-KR')+' - '+b.toLocaleString('ko-KR')+' = ?';why='자리값을 맞춰 빼면 '+ans.toLocaleString('ko-KR')+'이에요.';}
+     else{const x=rand(120,890),y=rand(2,9);ans=x*y;q=x+' × '+y+' = ?';why='곱셈의 계산 원리에 따라 '+ans+'이에요.';}
+    }else{
+     const n=rand(1,8),d=rand(3,9),x=rand(1,8),y=rand(1,9);
+     if(i%3===0){ans=(n+x)+'/'+d;q=n+'/'+d+' + '+x+'/'+d+' = ?';wrong=[(n+x+1)+'/'+d,(n*x)+'/'+d,n+'/'+d];why='분모가 같은 분수는 분자끼리 더해요.';}
+     else if(i%3===1){ans=fmt(x/10+y/100);q='0.'+x+' + 0.'+String(y).padStart(2,'0')+' = ?';wrong=[fmt(x/10+y/10),fmt((x+y)/100),fmt(x/10-y/100)];why='소수점을 맞추어 자릿값끼리 더해요.';}
+     else{const a=rand(1,9),b=rand(1,9);ans=fmt(Math.abs(a-b)/10);q='0.'+Math.max(a,b)+' - 0.'+Math.min(a,b)+' = ?';wrong=[fmt((Math.max(a,b)+Math.min(a,b))/10),fmt(Math.abs(a-b)/100),fmt(Math.abs(a-b)/10+0.1)];why='소수점을 맞춘 뒤 빼면 '+ans+'예요.';}
+    }
    }else if(g===5){
     const a=rand(1,7),b=rand(1,7),d1=rand(2,5),d2=rand(2,5),x=rand(2,8),y=rand(2,8);
     if(semester===1){
