@@ -407,6 +407,19 @@ body.dark .pill{background:var(--surface-2);border-color:var(--line);color:var(-
 @media(max-width:620px){.mode-picker{grid-template-columns:1fr;gap:9px}.mode-tile{min-height:75px;padding:12px 14px}#game.exam-paper{padding:20px 15px}}
 @media print{body{background:#fff!important}body *{visibility:hidden!important}#game,#game *{visibility:visible!important}#game{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;padding:0!important;border:0!important;box-shadow:none!important}#game .exam-toolbar,#game #dontKnow,#game #next,#game #earned,#game #streak,#game .progress{display:none!important}#game .card{max-width:none!important;padding:0!important;border:0!important;box-shadow:none!important}#game .answer{break-inside:avoid}}
 </style>
+<style id="exam-full-paper-style">
+.exam-instructions{margin:15px 0 24px;padding:12px 15px;border-left:4px solid #667be5;background:#f4f6ff;color:#4f5d82;font:13px/1.7 Arial,sans-serif}
+.exam-question{padding:20px 0 22px;border-bottom:1px solid #d8d8d8;break-inside:avoid}
+.exam-question h3{margin:0 0 15px;color:#202020;font-size:17px;font-weight:800;line-height:1.65}
+.exam-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.exam-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 11px;border:1px solid #d7d7d7;border-radius:4px;background:#fff;color:#222;text-align:left;font-size:14px}
+.exam-option.picked{border:2px solid #5369d9;background:#eef1ff;color:#293f9f}
+.exam-choice-letter{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border:1px solid #bbb;border-radius:50%;font-size:12px}
+.exam-submit{display:block;width:min(360px,100%);margin:28px auto 8px}
+body.dark .exam-instructions{background:#f4f6ff;color:#4f5d82}
+@media(max-width:620px){.exam-question{padding:16px 0}.exam-question h3{font-size:15px}.exam-options{grid-template-columns:1fr}.exam-option{min-height:42px}}
+@media print{.exam-instructions{color:#333!important;background:#fff!important;border:1px solid #bbb!important}.exam-option.picked{background:#eee!important;color:#111!important;border:2px solid #333!important}.exam-submit{display:none!important}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">✦</div><span>공부 퀘스트</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="back" id="themeToggle" type="button">다크모드 OFF</button><div class="stats"><div class="top-level-progress"><div class="top-level-label"><span>다음 레벨까지</span><b><span id="topXpRemaining">100</span> XP</b></div><div class="top-level-track"><i id="topXpBar"></i></div></div><span class="pill rank-pill"><span id="rankBadge" class="rank-badge" aria-hidden="true"></span><b id="rank">브론즈1</b> · Lv.<b id="playerLevel">1</b></span><span class="pill">🔥 최고 연속 <b id="best">0</b></span></div></div></header>
@@ -420,12 +433,7 @@ body.dark .pill{background:var(--surface-2);border-color:var(--line);color:var(-
 <section id="setup" class="hidden"><div class="card"><div class="steps"><i class="step on"></i><i class="step"></i><i class="step"></i></div><button class="back" id="backHome">← 과목 다시 선택</button><div class="section-title" id="setupTitle">학년 선택</div><div class="choice-grid" id="grades"></div><div class="row"><span class="muted" id="setupHint">공부할 학년을 골라 줘.</span><button class="primary" id="toSemester" disabled>다음 →</button></div></div></section>
 <section id="semester" class="hidden"><div class="card"><div class="steps"><i class="step on"></i><i class="step on"></i><i class="step"></i><i class="step"></i></div><button class="back" id="backSemesterGrade">← 학년 다시 선택</button><div class="section-title">📅 학기 선택</div><div class="choice-grid" id="semesters"><button class="choice" data-semester="1">1학기<small>1학기 학습 내용만 출제</small></button><button class="choice" data-semester="2">2학기<small>2학기 학습 내용만 출제</small></button></div><div class="row"><span class="muted" id="semesterHint">공부할 학기를 골라 줘.</span><button class="primary" id="toDifficulty" disabled>다음 →</button></div></div></section>
 <section id="difficulty" class="hidden"><div class="card"><div class="steps"><i class="step on"></i><i class="step on"></i><i class="step on"></i><i class="step"></i></div><button class="back" id="backGrade">← 학기 다시 선택</button><div class="section-title">⚡ 난이도 선택</div><div class="choice-grid" id="levels">
-<button class="choice" data-level="이지">🟢 이지<small>개념 확인과 쉬운 문제</small></button><button class="choice" data-level="보통">🔵 보통<small>기본 응용 문제</small></button><button class="choice" data-level="하드">🟠 하드<small>생각이 필요한 문제</small></button><button class="choice" data-level="인세인">🔴 인세인<small>도전! 어려운 문제</small></button></div><div class="row"><span class="muted" id="chosen"></span><button class="primary" id="start" disabled>퀘스트 시작!</button></div></div></section>
-<section id="game" class="hidden"><div class="card"><div class="question-head"><span id="quizMeta">수학 · 5학년 · 보통</span><span id="qCount">1 / 10</span></div><div class="progress"><div id="bar"></div></div><div class="question-head"><span>문제</span><span id="streak">🔥 0연속</span></div><div class="qtext" id="question"></div><div class="answers" id="answers"></div><div id="feedback" class="feedback hidden"></div><div class="row"><button class="back" id="dontKnow">모르겠어요</button><span class="muted" id="earned">정답 시 XP 획득</span><button class="primary hidden" id="next">다음 문제 →</button></div></div></section>
-<section id="result" class="hidden"><div class="card result"><div class="eyebrow">QUEST COMPLETE</div><div class="bigscore" id="score">0/10</div><h2 id="resultTitle">잘했어!</h2><p id="resultDesc"></p><div class="stats" style="justify-content:center;margin:18px 0"><span class="pill" id="gainXp">⭐ +0 XP</span></div><div class="row" style="justify-content:center"><button class="back" id="homeBtn">처음으로</button><button class="primary" id="again">같은 설정으로 다시 하기</button></div><div class="review" id="review"></div></div></section>
-<div class="footer">공부 퀘스트 · 기록은 이 기기에 저장돼.</div>
-</main>
-<script>
+<button class="choice" data-level="이지">🟢 이지<small>개념 확인과 쉬운 문제</small></button><button class="choice" data-level="보통">🔵 보통<small>기본 응용 문제</small></button><button class="choice" data-level="하드">🟠 하드<small>생각이 필요한 문제</small></button><button c
 const $=id=>document.getElementById(id);
 let state={subject:'',grade:5,semester:0,level:'보통',mode:'normal',questions:[],index:0,score:0,streak:0,maxStreak:0,runXp:0,history:[]};
 let saved={xp:0,best:0,bestStreak:0};
@@ -1148,14 +1156,56 @@ let playerPos={x:50,y:91},moveKeys={};const playerEl=$('player'),hintEl=$('mapHi
  const btn=$('start');if(btn.disabled)return;
  btn.disabled=true;btn.textContent='문제 준비 중...';$('chosen').textContent='선택한 학년·학기·난이도에 맞는 문제를 고르고 있어.';
  try{
-  state.questions=await buildQuestions();state.totalQuestions=state.questions.length;state.index=0;state.score=0;state.streak=0;state.maxStreak=0;state.runXp=0;state.history=[];state.questionXp=10+state.grade*2+({'이지':0,'보통':5,'하드':10,'인세인':15}[state.level]);$('quizMeta').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.semester+'학기 · '+state.level+(state.mode==='exam'?' (시험 난이도 상향)':'')+' · '+state.totalQuestions+'문제';$('chosen').textContent='';$('game').classList.toggle('exam-paper',state.mode==='exam');let heading=document.getElementById('examHeading');if(!heading){heading=document.createElement('div');heading.id='examHeading';heading.className='exam-heading';heading.innerHTML='<h2>학 업 성 취 도 평 가</h2><p>STUDY QUEST · MOCK EXAM</p>';$('game').querySelector('.card').insertBefore(heading,$('game').querySelector('.question-head'));}heading.style.display=state.mode==='exam'?'block':'none';let toolbar=document.getElementById('examToolbar');if(!toolbar){toolbar=document.createElement('div');toolbar.id='examToolbar';toolbar.className='exam-toolbar';toolbar.innerHTML='<span>시험지 · 총 20문항 · 문항당 5점</span><button type="button" id="printExam">시험지 인쇄</button>';$('game').querySelector('.card').insertBefore(toolbar,heading.nextSibling);}toolbar.style.display=state.mode==='exam'?'flex':'none';$('printExam').onclick=()=>window.print();$('dontKnow').textContent=state.mode==='exam'?'답안 미선택':'모르겠어요';show('game');renderQuestion();
+  state.questions=await buildQuestions();state.totalQuestions=state.questions.length;state.index=0;state.score=0;state.streak=0;state.maxStreak=0;state.runXp=0;state.history=[];state.questionXp=10+state.grade*2+({'이지':0,'보통':5,'하드':10,'인세인':15}[state.level]);$('quizMeta').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.semester+'학기 · '+state.level+(state.mode==='exam'?' (시험 난이도 상향)':'')+' · '+state.totalQuestions+'문제';$('chosen').textContent='';$('game').classList.toggle('exam-paper',state.mode==='exam');let heading=document.getElementById('examHeading');if(!heading){heading=document.createElement('div');heading.id='examHeading';heading.className='exam-heading';heading.innerHTML='<h2>학 업 성 취 도 평 가</h2><p>STUDY QUEST · MOCK EXAM</p>';$('game').querySelector('.card').insertBefore(heading,$('game').querySelector('.question-head'));}heading.style.display=state.mode==='exam'?'block':'none';let toolbar=document.getElementById('examToolbar');if(!toolbar){toolbar=document.createElement('div');toolbar.id='examToolbar';toolbar.className='exam-toolbar';toolbar.innerHTML='<span>시험지 · 총 20문항 · 문항당 5점</span><button type="button" id="printExam">시험지 인쇄</button>';$('game').querySelector('.card').insertBefore(toolbar,heading.nextSibling);}toolbar.style.display=state.mode==='exam'?'flex':'none';$('printExam').onclick=()=>window.print();$('dontKnow').textContent=state.mode==='exam'?'답안 미선택':'모르겠어요';show('game');if(state.mode==='exam')renderExamPaper();else renderQuestion();
  }catch(err){$('chosen').textContent='문제 준비 실패: '+(err.message||'문제 데이터를 확인해 줘.');}
  finally{btn.disabled=false;btn.textContent='퀘스트 시작!';}
 };
+function renderExamPaper(){
+ const card=$('game').querySelector('.card');
+ let form=document.getElementById('examForm');
+ if(!form){form=document.createElement('div');form.id='examForm';card.appendChild(form);}
+ form.innerHTML='';
+ state.examAnswers=Array(state.totalQuestions).fill(null);
+ state.examStartedAt=Date.now();
+ const info=document.createElement('div');info.className='exam-instructions';info.textContent='답을 선택해 표시하고, 마지막에 답안 제출 버튼을 눌러 채점하세요. 미응답 문항은 오답으로 처리됩니다.';form.appendChild(info);
+ state.questions.forEach((q,idx)=>{
+  const item=document.createElement('section');item.className='exam-question';
+  const title=document.createElement('h3');title.textContent=(idx+1)+'. '+q.q;item.appendChild(title);
+  const options=document.createElement('div');options.className='exam-options';
+  q.a.forEach((choice,n)=>{
+   const b=document.createElement('button');b.type='button';b.className='exam-option';b.innerHTML='<span class="exam-choice-letter">'+String.fromCharCode(9312+n)+'</span>';
+   const label=document.createElement('span');label.textContent=choice;b.appendChild(label);
+   b.onclick=()=>{state.examAnswers[idx]=n;[...options.children].forEach((el,k)=>el.classList.toggle('picked',k===n));};
+   options.appendChild(b);
+  });
+  item.appendChild(options);form.appendChild(item);
+ });
+ const submit=document.createElement('button');submit.type='button';submit.id='submitExam';submit.className='primary exam-submit';submit.textContent='답안 제출하고 채점하기';submit.onclick=()=>{
+  if(!confirm('답안을 제출하고 채점할까? 제출 후에는 답을 바꿀 수 없어.'))return;
+  state.score=0;state.streak=0;state.maxStreak=0;state.runXp=0;state.history=[];
+  state.questions.forEach((q,i)=>{
+   const chosen=state.examAnswers[i],ok=chosen===q.c;
+   if(ok){state.score++;state.runXp+=state.questionXp;}
+   state.history.push({q:q.q,correct:ok,answer:q.a[q.c],dontKnow:chosen===null});
+  });
+  finish();
+ };
+ form.appendChild(submit);
+ $('question').closest('.question-head').style.display='none';
+ $('question').style.display='none';$('answers').style.display='none';
+ $('feedback').style.display='none';$('dontKnow').style.display='none';$('next').style.display='none';$('earned').style.display='none';
+ $('streak').style.display='none';$('bar').parentElement.style.display='none';
+ $('qCount').textContent='20문항 · 100점 만점';
+}
 function renderQuestion(){let q=state.questions[state.index];const shuffledChoices=q.a.map((text,i)=>({text,correct:i===q.c}));for(let i=shuffledChoices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffledChoices[i],shuffledChoices[j]]=[shuffledChoices[j],shuffledChoices[i]];}q.a=shuffledChoices.map(x=>x.text);q.c=shuffledChoices.findIndex(x=>x.correct);questionShownAt=Date.now();questionAnswered=false;$('dontKnow').disabled=false;$('dontKnow').classList.remove('hidden');$('qCount').textContent=(state.index+1)+' / '+state.totalQuestions;$('bar').style.width=(state.index/state.totalQuestions*100)+'%';$('question').textContent=q.q;$('streak').textContent='🔥 '+state.streak+'연속';$('feedback').className='feedback hidden';$('next').classList.add('hidden');$('earned').textContent='정답 시 XP +'+state.questionXp;$('answers').innerHTML='';q.a.forEach((a,i)=>{let b=document.createElement('button');b.className='answer';b.innerHTML='<span class="letter">'+String.fromCharCode(65+i)+'</span><span></span>';b.lastChild.textContent=a;b.onclick=()=>answer(i);$('answers').appendChild(b)})}
 function lockQuestion(selected){if(questionAnswered)return;questionAnswered=true;[...$('answers').children].forEach((b,n)=>{b.disabled=true;if(n===selected)b.classList.add(n===state.questions[state.index].c?'correct':'wrong');if(n===state.questions[state.index].c)b.classList.add('correct')});$('dontKnow').disabled=true;$('dontKnow').classList.add('hidden')}
 function answer(i){if(questionAnswered)return;let q=state.questions[state.index],ok=i===q.c,elapsed=(Date.now()-questionShownAt)/1000;lockQuestion(i);let earned=0;if(ok){state.score++;state.streak++;state.maxStreak=Math.max(state.maxStreak,state.streak);let base=elapsed<5?Math.floor(state.questionXp/2):state.questionXp;let bonus=state.streak%3===0&&elapsed>=5?5:0;earned=base+bonus;state.runXp+=earned;$('feedback').className='feedback good';$('feedback').textContent='정답! '+q.why+(elapsed<5?' · 5초 전에 풀어서 XP 절반 지급!':'')+(bonus?' · 3연속 정답 보너스 XP +5!':'')}else{state.streak=0;$('feedback').className='feedback bad';$('feedback').textContent='아쉽다! 정답은 '+q.a[q.c]+'이야. 풀이: '+q.why}state.history.push({q:q.q,correct:ok,answer:q.a[q.c]});$('streak').textContent='🔥 '+state.streak+'연속';$('earned').textContent=ok?'⭐ XP +'+earned+' 획득!':'XP 획득 없음';$('next').textContent=state.index===state.totalQuestions-1?'결과 보기':'다음 문제 →';$('next').classList.remove('hidden')}
 function dontKnow(){if(questionAnswered)return;let q=state.questions[state.index];lockQuestion(-1);state.streak=0;let earned=Math.floor(state.questionXp/4);state.runXp+=earned;$('feedback').className='feedback bad';$('feedback').textContent='모르겠어요 선택 · 오답 처리 · XP +'+earned+' (기본 XP의 1/4)\n정답: '+q.a[q.c]+'\n풀이 과정: '+q.why;state.history.push({q:q.q,correct:false,answer:q.a[q.c],dontKnow:true});$('streak').textContent='🔥 0연속';$('earned').textContent='⭐ XP +'+earned+' 획득!';$('next').textContent=state.index===state.totalQuestions-1?'결과 보기':'다음 문제 →';$('next').classList.remove('hidden')}
+$('dontKnow').onclick=dontKnow;
+$('next').onclick=()=>{state.index++;if(state.index>=state.totalQuestions)finish();else renderQuestion()};
+function finish(){saved.xp+=state.runXp;saved.bestStreak=Math.max(saved.bestStreak||0,state.maxStreak);save();const total=state.totalQuestions||state.questions.length;const rate=state.score/total;$('score').textContent=state.score+'/'+total;$('resultTitle').textContent=rate===1?'완벽 클리어! 🏆':rate>=.7?'퀘스트 성공! 🎉':rate>=.4?'좋은 도전이야!':'다시 도전해 보자!';$('resultDesc').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.semester+'학기 · '+state.level+(state.mode==='exam'?' 시험 모드':' 퀘스트')+' 완료';$('gainXp').textContent='⭐ +'+state.runXp+' XP';$('review').innerHTML='<h3>📝 문제 복습</h3>'+state.history.map((h,i)=>'<div class="review-item"><b>'+(i+1)+'. '+(h.dontKnow?'🟡 모르겠어요':h.correct?'🟢 정답':'🔴 오답')+' · '+h.q+'</b><span class="muted">정답: '+h.answer+'</span></div>').join('');show('result')}
+$('homeBtn').onclick=()=>show('home');$('again').onclick=()=>$('start').click();$('reset').onclick=()=>{if(confirm('저장된 XP와 기록을 모두 초기화할까?')){saved={xp:0,best:0,bestStreak:0};save()}};
+.c]+'\n풀이 과정: '+q.why;state.history.push({q:q.q,correct:false,answer:q.a[q.c],dontKnow:true});$('streak').textContent='🔥 0연속';$('earned').textContent='⭐ XP +'+earned+' 획득!';$('next').textContent=state.index===state.totalQuestions-1?'결과 보기':'다음 문제 →';$('next').classList.remove('hidden')}
 $('dontKnow').onclick=dontKnow;
 $('next').onclick=()=>{state.index++;if(state.index>=state.totalQuestions)finish();else renderQuestion()};
 function finish(){saved.xp+=state.runXp;saved.bestStreak=Math.max(saved.bestStreak||0,state.maxStreak);save();const total=state.totalQuestions||state.questions.length;const rate=state.score/total;$('score').textContent=state.score+'/'+total;$('resultTitle').textContent=rate===1?'완벽 클리어! 🏆':rate>=.7?'퀘스트 성공! 🎉':rate>=.4?'좋은 도전이야!':'다시 도전해 보자!';$('resultDesc').textContent=state.subject+' · '+gradeName(state.grade)+' · '+state.semester+'학기 · '+state.level+(state.mode==='exam'?' 시험 모드':' 퀘스트')+' 완료';$('gainXp').textContent='⭐ +'+state.runXp+' XP';$('review').innerHTML='<h3>📝 문제 복습</h3>'+state.history.map((h,i)=>'<div class="review-item"><b>'+(i+1)+'. '+(h.dontKnow?'🟡 모르겠어요':h.correct?'🟢 정답':'🔴 오답')+' · '+h.q+'</b><span class="muted">정답: '+h.answer+'</span></div>').join('');show('result')}
