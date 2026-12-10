@@ -902,25 +902,25 @@ function makeExpandedQuestions(subject,g,level,semester){
  const topics=allTopics.slice(semester===1?0:split,semester===1?split:undefined);
  if(!topics.length)throw new Error(subject+' '+g+'학년 '+semester+'학기 문제 데이터가 없어.');
  const modes={
-  '이지':['recall','identify','choose','complete','core'],
-  '보통':['reason','apply','compare','example','infer'],
-  '하드':['check','analyze','transfer','focus','infer'],
-  '인세인':['challenge','analyze','transfer','focus','infer']
- }[level]||['reason','apply','compare','example','infer'];
+  '이지':['direct','identify','choose','complete','core','focus','check','read','understand','select'],
+  '보통':['direct','identify','choose','complete','core','focus','check','read','understand','select'],
+  '하드':['direct','identify','choose','complete','core','focus','check','read','understand','select'],
+  '인세인':['direct','identify','choose','complete','core','focus','check','read','understand','select']
+ }[level]||['direct','identify','choose','complete','core','focus','check','read','understand','select'];
  const addSeedVariant=(z,mode)=>{
-  let q=z[0];
-  if(mode==='identify')q='핵심 개념을 확인해 보자. '+z[0];
-  else if(mode==='choose')q='배운 내용을 떠올려 가장 알맞은 답을 고르자. '+z[0];
-  else if(mode==='complete')q='문제의 조건을 읽고 알맞은 답을 고르자. '+z[0];
-  else if(mode==='core')q='핵심 내용을 정확히 이해했는지 확인해 보자. '+z[0];
-  else if(mode==='reason')q='문제의 조건과 개념을 연결해 답을 고르자. '+z[0];
-  else if(mode==='apply'||mode==='transfer')q='배운 개념을 새로운 상황에 적용한다는 관점에서 답을 고르자. '+z[0];
-  else if(mode==='compare')q='선택지를 하나씩 비교해 가장 알맞은 답을 고르자. '+z[0];
-  else if(mode==='example')q='개념의 의미를 생각하며 알맞은 답을 고르자. '+z[0];
-  else if(mode==='infer')q='제시된 조건에서 알 수 있는 내용을 바탕으로 답을 고르자. '+z[0];
-  else if(mode==='check'||mode==='analyze'||mode==='focus')q='문제의 핵심 조건을 빠뜨리지 말고 분석해 답을 고르자. '+z[0];
-  else if(mode==='challenge')q='개념을 정확히 구분하여 가장 알맞은 답을 고르자. '+z[0];
-  add(q,z[1][z[2]],z[1].filter((_,n)=>n!==z[2]),z[3]);
+  const frames={
+   direct:'',
+   identify:'핵심 개념을 확인하는 문제야. ',
+   choose:'배운 내용을 떠올려 가장 알맞은 답을 골라 봐. ',
+   complete:'문제의 조건을 읽고 답을 골라 봐. ',
+   core:'핵심 내용을 정확히 이해했는지 확인해 보자. ',
+   focus:'질문의 핵심 낱말에 주목해 답을 골라 봐. ',
+   check:'각 선택지를 차례로 살펴보고 답을 골라 봐. ',
+   read:'질문을 끝까지 읽고 가장 알맞은 답을 골라 봐. ',
+   understand:'배운 개념의 뜻을 생각하며 답을 골라 봐. ',
+   select:'보기 중 질문의 조건에 맞는 답을 선택해 봐. '
+  };
+  add((frames[mode]||'')+z[0],z[1][z[2]],z[1].filter((_,n)=>n!==z[2]),z[3]);
  };
  topics.forEach(z=>modes.forEach(mode=>addSeedVariant(z,mode)));
  return out;
