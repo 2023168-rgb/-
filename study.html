@@ -1042,7 +1042,7 @@ function makeExpandedQuestions(subject,g,level,semester){
   const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
   const wrongs=(v,steps=[1,2,3])=>steps.map(n=>fmt(v+n)).concat(steps.map(n=>fmt(v-n))).filter(x=>x!==fmt(v)).slice(0,3);
   const difficultyScale=1;
-  for(let i=0;i<100;i++){
+  for(let i=0;i<220;i++){
    // 두 학기 모두 세 가지 유형이 섞이도록 3문제 묶음 단위로 학기를 나눈다.
    if(Math.floor(i/3)%2 !== semester-1)continue;
    let q='',ans=0,why='',wrong=[];
@@ -1053,9 +1053,9 @@ function makeExpandedQuestions(subject,g,level,semester){
     else{ans=Math.max(a,b);const other=Math.min(a,b);q=`${a}와 ${b} 중 더 큰 수는?`;ans=other===ans?a:ans;wrong=[fmt(other),fmt(ans+1),fmt(Math.max(0,ans-1))];why=`${ans}가 ${other}보다 커요.`;}
    }else if(g===2){
     const a=rand(2,9),b=rand(2,9);
-    if(i%3===0){ans=a*b;q=`${a} × ${b} = ?`;why=`${a}를 ${b}번 더하면 ${ans}예요.`;}
-    else if(i%3===1){ans=a;q=`${a*b} ÷ ${b} = ?`;why=`${b} × ${a} = ${a*b}이므로 몫은 ${a}예요.`;}
-    else{ans=rand(2,12);q=`1m ${ans}개는 모두 몇 cm일까?`;ans*=100;why=`1m는 100cm이므로 ${ans/100}m는 ${ans}cm예요.`;}
+    if(i%3===0){ans=a*b;q=a+' × '+b+' = ?';why=a+'를 '+b+'번 더하면 '+ans+'예요.';}
+    else if(i%3===1){const x=rand(2,9),y=rand(2,9);ans=x*y;q='곱셈표를 이용해 '+x+' × '+y+'를 계산하면?';why=x+'를 '+y+'번 더하면 '+ans+'예요.';}
+    else{const cm=rand(2,18),add=rand(1,9);ans=cm+add;q='길이가 '+cm+'cm인 끈에 '+add+'cm를 더 이어 붙였어. 전체 길이는?';why=cm+'+'+add+' = '+ans+'cm예요.';}
    }else if(g===3){
     const a=rand(3,12),b=rand(2,9);
     if(i%3===0){ans=a*b;q=`${a} × ${b} = ?`;why=`곱셈 결과는 ${ans}예요.`;}
@@ -1066,17 +1066,23 @@ function makeExpandedQuestions(subject,g,level,semester){
      else if(kind===5){const d=rand(2,6),n=d+rand(1,5);ans=`${Math.floor(n/d)}와 ${n%d}/${d}`;q=`${n}/${d}를 대분수로 바꾸면?`;wrong=[`${n}/${d+1}`,`${Math.floor(n/d+1)}와 ${n%d}/${d}`,`${Math.floor(n/d)}와 ${d}/${n%d}`];why=`${n}을 ${d}로 나누면 몫은 ${Math.floor(n/d)}, 나머지는 ${n%d}이므로 ${ans}예요.`;}
      else if(kind===8){const d=rand(3,8),n=d+rand(1,4);ans=`${n}/${d}`;q=`${Math.floor(n/d)}와 ${n%d}/${d}를 가분수로 바꾸면?`;wrong=[`${n%d}/${d}`,`${n+d}/${d}`,`${n}/${d+1}`];why=`자연수에 분모를 곱하고 분자를 더해 ${ans}가 돼요.`;}
      else{const d=rand(3,8),n=rand(1,d-1);ans=n<d?'진분수':'가분수';q=`${n}/${d}는 어떤 종류의 분수일까?`;wrong=['가분수','대분수','자연수'].filter(x=>x!==ans);wrong=wrong.slice(0,3);while(wrong.length<3)wrong.push('단위분수');why='분자가 분모보다 작으면 진분수예요.';}
-    }else{const n=rand(1,7);ans=`${n+1}/10`;q=`${n}/10보다 1/10만큼 더 큰 분수는?`;wrong=[`${n}/10`,`${n+2}/10`,`${n+1}/100`];why='분모가 같으므로 분자에 1을 더해요.';}
+    }else{const d=rand(3,9),n=rand(1,d-2);ans=`${n+1}/${d}`;q=`${n}/${d}와 ${n+1}/${d} 중 더 큰 분수는?`;wrong=[`${n}/${d}`,`${n+2}/${d}`,`${n+1}/${d+1}`];why='분모가 같으면 분자가 큰 분수가 더 커요.';}
    }else if(g===4){
     const a=rand(1200,8900),b=rand(100,Math.min(4000,a));
     if(i%3===0){ans=a+b;q=`${a.toLocaleString('ko-KR')} + ${b.toLocaleString('ko-KR')} = ?`;why=`자리값을 맞춰 더하면 ${ans.toLocaleString('ko-KR')}이에요.`;}
     else if(i%3===1){ans=a-b;q=`${a.toLocaleString('ko-KR')} - ${b.toLocaleString('ko-KR')} = ?`;why=`자리값을 맞춰 빼면 ${ans.toLocaleString('ko-KR')}이에요.`;}
     else{ans=90;q='직각의 크기는 몇 도일까?';wrong=['45°','60°','180°'];why='직각은 90°예요.';}
    }else if(g===5){
-    const a=rand(1,8),b=rand(2,9),x=rand(1,9),y=rand(1,9);
-    if(i%3===0){ans=(a+b)/10;q=`${a}/10 + ${b}/10 = ?`;ans=`${a+b}/10`;wrong=[`${a+b}/20`,`${a*b}/10`,`${Math.abs(a-b)}/10`];why='분모가 같으므로 분자끼리 더해요.';}
-    else if(i%3===1){ans=Number((x+y/10).toFixed(1));q=`${x} + 0.${y} = ?`;wrong=wrongs(ans,[0.1,0.2,1]);why='소수점을 맞추어 계산하면 돼요.';}
-    else{ans=x*y;q=`가로 ${x}cm, 세로 ${y}cm인 직사각형의 넓이는?`;wrong=[fmt(x+y),fmt(2*(x+y)),fmt(x*y+ x)];why='직사각형의 넓이는 가로 × 세로예요.';}
+    const a=rand(1,7),b=rand(1,7),d1=rand(2,5),d2=rand(2,5),x=rand(2,8),y=rand(2,8);
+    if(semester===1){
+     if(i%3===0){const den=d1*d2,num=a*d2+b*d1;ans=fmt(num/den);q=a+'/'+d1+' + '+b+'/'+d2+' = ?';wrong=[fmt(num/den+0.1),fmt((a+b)/den),fmt((a*d2-b*d1)/den)];why='분모가 다른 분수는 통분한 뒤 분자끼리 더해요.';}
+     else if(i%3===1){const n=rand(2,20),m=rand(2,10);ans=n*m;q=n+' × '+m+' - '+(m-1)+' = ?';why='곱셈을 먼저 계산한 뒤 뺄셈을 해요.';wrong=[fmt(ans+1),fmt(n*(m-1)),fmt(ans-1)];}
+     else{const n=rand(2,30),unit=rand(2,9);ans=n%unit===0?n/unit:Math.ceil(n/unit);q=n+'개의 물건을 한 상자에 '+unit+'개씩 담으려면 상자가 몇 개 필요할까?';wrong=[fmt(ans+1),fmt(Math.max(1,ans-1)),fmt(n+unit)];why='남는 물건이 있으면 상자를 하나 더 사용해야 해요.';}
+    }else{
+     if(i%3===0){ans=fmt((a/d1)*(b/d2));q=a+'/'+d1+' × '+b+'/'+d2+' = ?';wrong=[fmt((a+b)/(d1*d2)),fmt(a*b/(d1+d2)),fmt((a*d2+b*d1)/(d1*d2))];why='분수의 곱셈은 분자끼리, 분모끼리 곱해요.';}
+     else if(i%3===1){ans=fmt(x*y/10);q='0.'+x+' × '+y+' = ?';wrong=[fmt(x*y),fmt((x+y)/10),fmt(x*y/1000)];why='소수의 곱셈은 자연수처럼 계산한 뒤 소수점 자릿수를 맞춰요.';}
+     else{const n=rand(2,9),m=rand(2,9);ans=n*m;q='한 변이 '+n+'cm인 정사각형의 넓이는?';wrong=[fmt(4*n),fmt(2*n),fmt(n+m)];why='정사각형의 넓이는 한 변 × 한 변이에요.';}
+    }
    }else if(g===6){
     const a=rand(2,8),b=rand(2,8),n=rand(2,12);
     if(i%3===0){ans=b*n;q=`비 ${a}:${b}에서 앞의 수가 ${a*n}이 되면 뒤의 수는?`;why=`앞의 수가 ${n}배가 되었으므로 뒤의 수도 ${n}배인 ${ans}예요.`;}
@@ -1084,14 +1090,14 @@ function makeExpandedQuestions(subject,g,level,semester){
     else{ans=2*n;q=`반지름이 ${n}cm인 원의 지름은?`;why='지름은 반지름의 2배예요.';}
    }else if(g===7){
     const a=rand(2,15),b=rand(2,12);
-    if(i%3===0){ans=a-b;q=`${a} + (${-b}) = ?`;why='양수와 음수의 덧셈은 수직선에서 이동하는 것으로 생각할 수 있어요.';}
-    else if(i%3===1){ans=a;q=`${b}x = ${a*b}일 때 x는?`;why=`양변을 ${b}로 나누면 x=${a}예요.`;}
-    else{ans=2*a;q=`반지름이 ${a}cm인 원의 둘레를 나타내는 식은?`;ans=`${ans}π`;wrong=[`${a}π`,`${a*a}π`,`${4*a}π`];why='원의 둘레는 2πr이에요.';}
+    if(i%3===0){ans=a-b;q=a+' + ('+(-b)+') = ?';why='양수와 음수의 덧셈은 수직선에서 이동하는 것으로 생각할 수 있어요.';}
+    else if(i%3===1){ans=a;q=b+'x = '+(a*b)+'일 때 x는?';why='양변을 '+b+'로 나누면 x='+a+'예요.';}
+    else{const angle=rand(35,85);ans=angle;q='한 직선 위의 이웃한 두 각 중 한 각이 '+(180-angle)+'°일 때 다른 각은?';wrong=[fmt(angle+10),fmt(Math.max(1,angle-10)),fmt(180-angle)];why='한 직선 위의 이웃한 두 각의 합은 180°이므로 '+angle+'°예요.';}
    }else if(g===8){
     const a=rand(2,12),b=rand(1,12);
-    if(i%3===0){ans=a;q=`${a}x + ${b} = ${a*5+b}일 때 x는?`;ans=5;why=`양변에서 ${b}를 빼고 ${a}로 나누면 x=5예요.`;}
-    else if(i%3===1){ans=a;q=`일차함수 y=${a}x-${b}의 기울기는?`;wrong=[fmt(-b),fmt(b),fmt(-a)];why='y=ax+b에서 기울기는 x의 계수 a예요.';}
-    else{ans=a*b/2;q=`밑변 ${a}cm, 높이 ${b}cm인 삼각형의 넓이는?`;wrong=[fmt(a*b),fmt(a+b),fmt(2*a*b)];why='삼각형의 넓이는 밑변 × 높이 ÷ 2예요.';}
+    if(i%3===0){ans=5;q=a+'x + '+b+' = '+(a*5+b)+'일 때 x는?';why='양변에서 '+b+'를 빼고 '+a+'로 나누면 x=5예요.';}
+    else if(i%3===1){ans=a;q='일차함수 y='+a+'x-'+b+'의 기울기는?';wrong=[fmt(-b),fmt(b),fmt(-a)];why='y=ax+b에서 기울기는 x의 계수 a예요.';}
+    else{const x=rand(1,6),y=rand(1,6);ans=x;q='연립방정식 x+y='+(x+y)+', x-y='+(x-y)+'의 해에서 x는?';wrong=[fmt(y),fmt(x+1),fmt(x+y)];why='두 식을 더하면 2x='+(2*x)+'이므로 x='+x+'예요.';}
    }else{
     const a=rand(2,10),b=rand(2,10);
     if(i%3===0){ans=`±${a}`;q=`x²=${a*a}를 만족하는 x는?`;wrong=[fmt(a),fmt(-a),fmt(a*a)];why=`${a}와 -${a}를 제곱하면 모두 ${a*a}예요.`;}
