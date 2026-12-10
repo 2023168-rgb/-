@@ -17,6 +17,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}.wrap{max-width:1050px
 <button class="subject" data-s="국어"><span class="emoji">📖</span><b>국어</b><small>문법 · 어휘 · 독해</small></button>
 <button class="subject" data-s="사회"><span class="emoji">🌏</span><b>사회</b><small>역사 · 지리 · 사회생활</small></button>
 <button class="subject" data-s="과학"><span class="emoji">🧪</span><b>과학</b><small>생명 · 지구 · 물질</small></button>
+<button class="subject" data-s="영어"><span class="emoji">🔤</span><b>영어</b><small>알파벳 · 단어 · 문장 · 읽기</small></button>
 </div><div class="card"><b>🎯 오늘의 목표</b><p class="muted">문제 10개를 풀고 나만의 공부 기록을 쌓아 보자.</p><div class="row"><span class="muted">한 판에 문제 10개 · 정답마다 XP 지급</span><button class="back" id="reset">기록 초기화</button></div><div class="card"><b>🛒 코인 상점</b><p class="muted">문제를 풀어 모은 코인으로 공부 아이템을 사자.</p><div class="shop-grid"><div class="shop-item"><div>⚡ XP 부스터</div><b>다음 판 XP 2배</b><p>한 판 동안 획득 XP가 두 배가 돼.</p><button id="buyBoost">🪙 60 코인 구매</button></div><div class="shop-item"><div>🎯 50:50 힌트권</div><b>오답 선택지 2개 제거</b><p>문제를 풀 때 한 번 사용할 수 있어.</p><button id="buyHint">🪙 30 코인 구매</button></div></div><p class="muted" id="inventory">보유 아이템 불러오는 중...</p><div class="levelbar"><i id="xpBar"></i></div><small class="muted" id="levelProgress"></small></div></section>
 <section id="setup" class="hidden"><div class="card"><div class="steps"><i class="step on"></i><i class="step"></i><i class="step"></i></div><button class="back" id="backHome">← 과목 다시 선택</button><div class="section-title" id="setupTitle">학년 선택</div><div class="choice-grid" id="grades"></div><div class="row"><span class="muted" id="setupHint">공부할 학년을 골라 줘.</span><button class="primary" id="toDifficulty" disabled>다음 →</button></div></div></section>
 <section id="difficulty" class="hidden"><div class="card"><div class="steps"><i class="step on"></i><i class="step on"></i><i class="step"></i></div><button class="back" id="backGrade">← 학년 다시 선택</button><div class="section-title">⚡ 난이도 선택</div><div class="choice-grid" id="levels">
@@ -163,6 +164,39 @@ const gradeBank = {
 ['연소가 일어나기 위해 필요한 조건으로 알맞은 것은?',['탈 물질, 산소, 발화점 이상의 온도','물, 얼음, 흙','빛, 소리, 그림자','자석, 철, 구리'],0,'연소에는 탈 물질과 산소, 발화점 이상의 온도가 필요해요.'],
 ['지구와 달의 모습 및 운동을 비교할 때 달에 대한 설명으로 알맞은 것은?',['스스로 빛을 내지 않고 태양빛을 반사한다','태양보다 크다','항상 같은 모양으로 보인다','지구 주위를 돌지 않는다'],0,'달은 태양빛을 반사해 빛나 보이고 지구 주위를 공전해요.']
 ]}
+,
+'영어': {
+1:[
+['영어 알파벳 대문자 A의 소문자는?',['a','b','d','e'],0,'A의 소문자는 a예요.'],
+['“Hello”의 뜻은?',['안녕','고마워','미안해','잘 자'],0,'Hello는 만났을 때 하는 인사예요.'],
+['“apple”은 무엇일까?',['사과','바나나','책','연필'],0,'apple은 사과라는 뜻이에요.']
+],
+2:[
+['“Good morning.”의 뜻은?',['좋은 아침이야','잘 가','고마워','미안해'],0,'Good morning은 아침 인사예요.'],
+['“cat”과 알맞은 그림 설명은?',['고양이','강아지','새','물고기'],0,'cat은 고양이라는 뜻이에요.'],
+['“Thank you.”에 대한 알맞은 대답은?',['You’re welcome.','Good night.','I’m ten.','See you.'],0,'Thank you에 You’re welcome으로 답할 수 있어요.']
+],
+3:[
+['“What’s your name?”의 뜻은?',['이름이 뭐니?','몇 살이니?','어디에 사니?','무엇을 좋아하니?'],0,'이름을 물어보는 표현이에요.'],
+['“I like soccer.”의 뜻은?',['나는 축구를 좋아해.','나는 축구를 싫어해.','나는 축구를 해.','나는 축구를 봤어.'],0,'I like는 ‘나는 좋아해’라는 뜻이에요.'],
+['“How many apples?”에 알맞은 대답은?',['Three.','Blue.','Monday.','Fine.'],0,'How many는 개수를 물어보는 표현이에요.']
+],
+4:[
+['“She is my sister.”의 뜻은?',['그녀는 내 여동생(언니/누나)이야.','그는 내 형이야.','나는 학생이야.','그녀는 선생님이야.'],0,'She는 그녀, my sister는 내 여자 형제라는 뜻이에요.'],
+['“What time is it?”에 알맞은 대답은?',['It’s seven.','I’m happy.','It’s red.','I like it.'],0,'What time은 시간을 물어보는 표현이에요.'],
+['빈칸에 알맞은 말은? “I ___ playing soccer.”',['am','is','are','be'],0,'I와 함께 be동사 am을 써요.']
+],
+5:[
+['“I went to the park yesterday.”에서 yesterday의 뜻은?',['어제','오늘','내일','매일'],0,'yesterday는 어제라는 뜻이에요.'],
+['빈칸에 알맞은 말은? “He ___ a student.”',['is','am','are','be'],0,'주어 He와 함께 is를 써요.'],
+['“Can you swim?”에 알맞은 대답은?',['Yes, I can.','Yes, I do.','I am swim.','It is blue.'],0,'Can으로 물으면 can 또는 can’t로 대답할 수 있어요.']
+],
+6:[
+['빈칸에 알맞은 말은? “She ___ to school every day.”',['goes','go','going','gone'],0,'주어가 3인칭 단수이고 현재의 습관을 말하므로 goes를 써요.'],
+['“I have lived here for three years.”가 나타내는 의미는?',['3년 전부터 지금까지 여기 살고 있다','3년 뒤에 이사할 것이다','어제 여기 살았다','매일 여행한다'],0,'현재완료는 과거에 시작해 현재까지 이어지는 상황을 나타낼 수 있어요.'],
+['글의 중심 내용을 파악할 때 가장 먼저 할 일은?',['제목과 반복되는 핵심 낱말 살피기','모르는 단어를 모두 건너뛰기','마지막 단어만 읽기','문장 순서를 무작위로 바꾸기'],0,'제목과 핵심 낱말을 살펴 글의 주제를 짐작해요.']
+]
+}
 };
 function makeMathQuestions(g){
  const sets={
