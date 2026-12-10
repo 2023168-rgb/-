@@ -44,9 +44,14 @@ body.dark .review-item{background:#222e43}
 body.dark .footer{color:#8795ad}
 body.dark .primary{background:#5578d8;color:#fff}
 body.dark .muted,body.dark .question-head{color:#aab5c7}
+
+.rank-pill{display:inline-flex;align-items:center;gap:7px}
+.rank-badge{width:29px;height:29px;display:inline-grid;place-items:center;flex:none}
+.rank-badge svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px #0002)}
+body.dark .rank-badge svg{filter:drop-shadow(0 2px 4px #0008)}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo">✦</div><span>공부 퀘스트</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="back" id="themeToggle" type="button">다크모드 OFF</button><div class="stats"><span class="pill">⭐ XP <b id="xp">0</b></span><span class="pill"><b id="rank">브론즈1</b> · Lv.<b id="playerLevel">1</b></span><span class="pill">🔥 최고 연속 <b id="best">0</b></span></div></div></header>
+<header class="top"><div class="brand"><div class="logo">✦</div><span>공부 퀘스트</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="back" id="themeToggle" type="button">다크모드 OFF</button><div class="stats"><span class="pill">⭐ XP <b id="xp">0</b></span><span class="pill rank-pill"><span id="rankBadge" class="rank-badge" aria-hidden="true"></span><b id="rank">브론즈1</b> · Lv.<b id="playerLevel">1</b></span><span class="pill">🔥 최고 연속 <b id="best">0</b></span></div></div></header>
 <section id="home"><div class="hero"><div class="eyebrow">LEARN · PLAY · LEVEL UP</div><h1>공부도 게임처럼,<br>퀘스트 시작!</h1><p>과목, 학년, 난이도를 선택하고 문제를 풀어 XP를 모아 봐.</p></div><div class="section-title">📚 과목 선택</div><div class="grid">
 <button class="subject" data-s="수학"><span class="emoji">➗</span><b>수학</b><small>계산 · 도형 · 규칙</small></button>
 <button class="subject" data-s="국어"><span class="emoji">📖</span><b>국어</b><small>문법 · 어휘 · 독해</small></button>
@@ -67,9 +72,19 @@ let state={subject:'',grade:5,level:'보통',questions:[],index:0,score:0,streak
 let saved={xp:0,best:0};
 try{saved=Object.assign(saved,JSON.parse(localStorage.getItem('studyQuestSave')||'{}'))}catch(e){}
 delete saved.coins;delete saved.boosts;delete saved.hints;
+const rankEmblems=[
+'<svg viewBox="0 0 48 48"><path d="M24 3 39 11 42 28 31 43 13 43 4 28 8 11Z" fill="#9b5932" stroke="#e8a16a" stroke-width="2.5"/><path d="M14 14 24 9 34 14 32 29 24 37 16 29Z" fill="#d98b4f" stroke="#ffd09a" stroke-width="2"/><path d="M17 25h14M19 20h10M21 30h6" stroke="#713b25" stroke-width="2.5" stroke-linecap="round"/></svg>',
+'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#657487" stroke="#dce6f0" stroke-width="3"/><circle cx="24" cy="24" r="12" fill="#aebdca" stroke="#f5fbff" stroke-width="2"/><path d="m15 25 6-7 3 5 4-5 5 7-9 8Z" fill="#f7fbff" stroke="#647486" stroke-width="1.5"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M24 3 30 13 42 16 34 26 36 40 24 35 12 40 14 26 6 16 18 13Z" fill="#b77b22" stroke="#ffe08a" stroke-width="2.5"/><path d="m24 11 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#ffe39a" stroke="#fff2c3" stroke-width="1.5"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M8 8h32v25L24 44 8 33Z" fill="#397c79" stroke="#9af4df" stroke-width="2.5"/><path d="M15 15h18v14l-9 7-9-7Z" fill="#8ce8d3" stroke="#e0fff7" stroke-width="2"/><path d="m19 22 5 5 5-5" fill="none" stroke="#27625f" stroke-width="2.5" stroke-linecap="round"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M24 3 43 13 38 35 24 45 10 35 5 13Z" fill="#4664b5" stroke="#a9c2ff" stroke-width="2.5"/><path d="m24 10 11 7-3 14-8 6-8-6-3-14Z" fill="#8caaff" stroke="#e0eaff" stroke-width="2"/><path d="M17 23h14M24 16v16" stroke="#34508e" stroke-width="2"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M24 3 29 13 41 10 35 23 43 32 29 33 24 45 19 33 5 32 13 23 7 10 19 13Z" fill="#7953b4" stroke="#d9b8ff" stroke-width="2.5"/><circle cx="24" cy="24" r="8" fill="#e6caff" stroke="#fff1ff" stroke-width="2"/><path d="m24 17 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#8a5acb"/></svg>',
+'<svg viewBox="0 0 48 48"><path d="M24 2 30 10 40 8 39 19 46 25 38 32 39 42 27 40 20 46 15 37 5 35 10 25 5 15 17 14Z" fill="#a34c77" stroke="#ffc2df" stroke-width="2.5"/><circle cx="24" cy="24" r="12" fill="#f3a6cb" stroke="#fff0f7" stroke-width="2"/><path d="m17 26 7-11 7 11-7 7Z" fill="#8e3d68" stroke="#ffe0ef" stroke-width="1.5"/></svg>'
+];
+function rankEmblem(index){return rankEmblems[Math.min(6,Math.floor(index/3))]}
 const ranks=['브론즈1','브론즈2','브론즈3','실버1','실버2','실버3','골드1','골드2','골드3','플레티넘1','플레티넘2','플레티넘3','다이아1','다이아2','다이아3','마스터1','마스터2','마스터3','그랜드마스터'];
 function levelInfo(totalXp){let level=1,remaining=Math.max(0,totalXp),needed=100;while(remaining>=needed){remaining-=needed;level++;needed=100+(level-1)*50}return {level,remaining,needed}}
-function save(){localStorage.setItem('studyQuestSave',JSON.stringify(saved));$('xp').textContent=saved.xp;$('best').textContent=saved.best;let info=levelInfo(saved.xp);$('playerLevel').textContent=info.level;$('rank').textContent=ranks[Math.min(ranks.length-1,Math.floor((info.level-1)/5))];$('xpBar').style.width=(info.remaining/info.needed*100)+'%';$('levelProgress').textContent='다음 레벨까지 '+(info.needed-info.remaining)+' XP · 다음 레벨 필요 XP '+info.needed+' XP'}
+function save(){localStorage.setItem('studyQuestSave',JSON.stringify(saved));$('xp').textContent=saved.xp;$('best').textContent=saved.best;let info=levelInfo(saved.xp);$('playerLevel').textContent=info.level;let rankIndex=Math.min(ranks.length-1,Math.floor((info.level-1)/5));$('rank').textContent=ranks[rankIndex];$('rankBadge').innerHTML=rankEmblem(rankIndex);$('xpBar').style.width=(info.remaining/info.needed*100)+'%';$('levelProgress').textContent='다음 레벨까지 '+(info.needed-info.remaining)+' XP · 다음 레벨 필요 XP '+info.needed+' XP'}
 save();
 
 /* Theme preference */
