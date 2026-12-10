@@ -456,7 +456,7 @@ function makeExpandedQuestions(subject,g,level){
   const rand=(min,max)=>Math.floor(Math.random()*(max-min+1))+min;
   const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));
   const wrongs=(v,steps=[1,2,3])=>steps.map(n=>fmt(v+n)).concat(steps.map(n=>fmt(v-n))).filter(x=>x!==fmt(v)).slice(0,3);
-  const difficultyScale=[1,2,4,8][li];
+  const difficultyScale=1;
   for(let i=0;i<100;i++){
    let q='',ans=0,why='',wrong=[];
    if(g===1){
