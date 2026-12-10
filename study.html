@@ -247,6 +247,39 @@ body.dark .progress,body.dark .step{background:#303b50}
  .bigscore{font-size:58px}
 }
 </style>
+<style id="ui-refresh-dec10">
+/* Refined Study RPG UI */
+:root{--bg:#f3f5fb;--surface:#fff;--surface-2:#f7f8fc;--ink:#202943;--muted:#74809a;--line:#e3e8f2;--blue:#596fe8;--shadow:0 10px 28px rgba(34,48,88,.07)}
+body{background:linear-gradient(180deg,#f5f7fc 0%,#eef2fa 100%);color:var(--ink)}
+.wrap{max-width:1080px;padding:18px 22px 52px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--shadow)}
+.brand{font-weight:900;letter-spacing:-.5px}.logo{border-radius:13px}
+.hero{position:relative;overflow:hidden;padding:34px 32px;border-radius:22px;background:linear-gradient(125deg,#fff 0%,#f0f3ff 100%);border:1px solid #e0e6fb;box-shadow:var(--shadow)}
+.hero:before{content:"";position:absolute;width:220px;height:220px;right:-65px;top:-100px;border-radius:50%;background:rgba(94,119,238,.08)}
+.hero h1{font-weight:950;letter-spacing:-1.4px}.hero p{max-width:620px;line-height:1.7}
+.section-title{font-weight:900;letter-spacing:-.5px}
+.subject{border:1px solid var(--line);border-radius:18px;box-shadow:0 5px 16px rgba(35,48,82,.035);transition:transform .18s,border-color .18s,box-shadow .18s}
+.subject:hover{transform:translateY(-4px);border-color:#c8d1fa;box-shadow:0 12px 24px rgba(58,78,150,.1)}
+.subject .emoji{border-radius:14px}
+.card,#home>.card{border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.choice{border-radius:14px;transition:transform .15s,border-color .15s,background .15s}
+.choice:hover{transform:translateY(-2px)}
+.choice.selected{border-width:2px}
+.primary{border-radius:12px;font-weight:850;box-shadow:0 5px 12px rgba(75,99,214,.18)}
+.back{border-radius:12px}
+.answer{border-radius:15px;min-height:70px;transition:border-color .15s,transform .15s}
+.answer:hover{transform:translateY(-1px)}
+#qCount{padding:7px 12px;border-radius:10px;font-weight:900}
+.feedback,.review-item{border:1px solid var(--line);border-radius:14px}
+.school-shell{border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+body.dark{background:linear-gradient(180deg,#111827,#151e30);--bg:#111827;--surface:#1b2639;--surface-2:#222f45;--ink:#edf2ff;--muted:#a5b2c9;--line:#34435d;--blue:#91a2ff;--shadow:0 10px 28px rgba(0,0,0,.18)}
+body.dark .hero{background:linear-gradient(125deg,#1b2639,#222d4b);border-color:var(--line)}
+body.dark .hero:before{background:rgba(145,162,255,.08)}
+body.dark .subject,body.dark .top,body.dark .card,body.dark #home>.card{background:var(--surface);border-color:var(--line)}
+body.dark .choice.selected{background:#303b61;color:#eef1ff}
+body.dark .answer:hover,body.dark .choice:hover{background:#293750}
+@media(max-width:700px){.wrap{padding:12px 13px 36px}.top{border-radius:14px}.hero{padding:25px 20px;border-radius:17px}.hero h1{font-size:29px}.subject{border-radius:15px}.card,#home>.card{border-radius:16px}}
+</style>
 </head>
 <body><main class="wrap">
 <header class="top"><div class="brand"><div class="logo">✦</div><span>공부 퀘스트</span></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="back" id="themeToggle" type="button">다크모드 OFF</button><div class="stats"><div class="top-level-progress"><div class="top-level-label"><span>다음 레벨까지</span><b><span id="topXpRemaining">100</span> XP</b></div><div class="top-level-track"><i id="topXpBar"></i></div></div><span class="pill rank-pill"><span id="rankBadge" class="rank-badge" aria-hidden="true"></span><b id="rank">브론즈1</b> · Lv.<b id="playerLevel">1</b></span><span class="pill">🔥 최고 연속 <b id="best">0</b></span></div></div></header>
@@ -856,7 +889,13 @@ function makeExpandedQuestions(subject,g,level,semester){
     const a=rand(3,12),b=rand(2,9);
     if(i%3===0){ans=a*b;q=`${a} × ${b} = ?`;why=`곱셈 결과는 ${ans}예요.`;}
     else if(i%3===1){ans=a;q=`${a*b} ÷ ${b} = ?`;why=`${b} × ${a} = ${a*b}이므로 몫은 ${a}예요.`;}
-    else{const n=rand(1,7);ans=n+1;q=`${n}/10보다 1/10만큼 더 큰 분수는?`;wrong=[fmt(n/10),fmt((n+2)/10),fmt((n+3)/10)];ans=`${n+1}/10`;wrong=[`${n}/10`,`${n+2}/10`,`${n+1}/100`];why=`분모가 같으므로 분자에 1을 더해 ${ans}이 돼요.`;}
+    else if(semester===2){
+     const kind=i%9;
+     if(kind===2){const n=rand(2,7);ans=n;q=`분모가 ${n+2}이고 분자가 ${n}인 분수는 어떤 종류일까?`;wrong=['가분수','대분수','자연수'];why='분자가 분모보다 작으므로 진분수예요.';ans='진분수';}
+     else if(kind===5){const d=rand(2,6),n=d+rand(1,5);ans=`${Math.floor(n/d)}와 ${n%d}/${d}`;q=`${n}/${d}를 대분수로 바꾸면?`;wrong=[`${n}/${d+1}`,`${Math.floor(n/d+1)}와 ${n%d}/${d}`,`${Math.floor(n/d)}와 ${d}/${n%d}`];why=`${n}을 ${d}로 나누면 몫은 ${Math.floor(n/d)}, 나머지는 ${n%d}이므로 ${ans}예요.`;}
+     else if(kind===8){const d=rand(3,8),n=d+rand(1,4);ans=`${n}/${d}`;q=`${Math.floor(n/d)}와 ${n%d}/${d}를 가분수로 바꾸면?`;wrong=[`${n%d}/${d}`,`${n+d}/${d}`,`${n}/${d+1}`];why=`자연수에 분모를 곱하고 분자를 더해 ${ans}가 돼요.`;}
+     else{const d=rand(3,8),n=rand(1,d-1);ans=n<d?'진분수':'가분수';q=`${n}/${d}는 어떤 종류의 분수일까?`;wrong=['가분수','대분수','자연수'].filter(x=>x!==ans);wrong=wrong.slice(0,3);while(wrong.length<3)wrong.push('단위분수');why='분자가 분모보다 작으면 진분수예요.';}
+    }else{const n=rand(1,7);ans=`${n+1}/10`;q=`${n}/10보다 1/10만큼 더 큰 분수는?`;wrong=[`${n}/10`,`${n+2}/10`,`${n+1}/100`];why='분모가 같으므로 분자에 1을 더해요.';}
    }else if(g===4){
     const a=rand(1200,8900),b=rand(100,Math.min(4000,a));
     if(i%3===0){ans=a+b;q=`${a.toLocaleString('ko-KR')} + ${b.toLocaleString('ko-KR')} = ?`;why=`자리값을 맞춰 더하면 ${ans.toLocaleString('ko-KR')}이에요.`;}
