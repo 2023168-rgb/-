@@ -504,12 +504,21 @@ function makeExpandedQuestions(subject,g,level){
   [['현재완료의 기본 형태는?','have/has + 과거분사',['am/is + 동사원형','will + 동사원형','do + 명사'],'현재완료는 have 또는 has와 과거분사를 사용해요.'],['수동태의 기본 형태는?','be동사 + 과거분사',['have + 현재분사','do + 동사원형','will + 명사'],'수동태는 be동사와 과거분사를 사용해요.'],['관계대명사 who가 주로 가리키는 것은?','사람',['장소','시간','이유'],'who는 사람을 선행사로 해요.'],['가정법의 주된 기능은?','사실과 다른 상황이나 가정을 표현한다',['명령만 전달한다','과거 사실만 나열한다','수량만 나타낸다'],'가정법은 현실과 다른 상황이나 가정을 나타내요.']]
  ]
  };
+ // 학년별 문항을 우선 사용해 서로 다른 학년의 단원이 섞이지 않도록 한다.
+ const exactGradeTopics=gradeBank[subject] && gradeBank[subject][g];
  const topics=bank[subject][band];
  const forms=['','다음 설명에 알맞은 답을 고르세요. ','핵심 개념을 확인해 봅시다. ','다음 상황을 생각하며 답하세요. ','배운 내용을 적용해 판단하세요. '];
  const levelName=['기초 확인','개념 이해','응용·분석','심화 추론'][li];
  for(let i=0;i<100;i++){
-  const z=topics[i%topics.length],v=Math.floor(i/topics.length);
-  add(levelName+': '+forms[v%forms.length]+z[0]+' (연습 '+(i+1)+')',z[1],z[2],z[3]);
+  if(exactGradeTopics && exactGradeTopics.length){
+   const v=Math.floor(i/exactGradeTopics.length);
+   const z=exactGradeTopics[i%exactGradeTopics.length];
+   const wrong=z[1].filter((_,n)=>n!==z[2]);
+   add(levelName+': '+forms[v%forms.length]+z[0]+' (연습 '+(i+1)+')',z[1][z[2]],wrong,z[3]);
+  }else{
+   const v=Math.floor(i/topics.length),z=topics[i%topics.length];
+   add(levelName+': '+forms[v%forms.length]+z[0]+' (연습 '+(i+1)+')',z[1],z[2],z[3]);
+  }
  }
  return out;
 }
